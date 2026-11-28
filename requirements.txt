@@ -1,0 +1,5 @@
+ezdxf>=1.1
+shapely>=2.0
+matplotlib>=3.7
+reportlab>=4.0
+pillow>=10.0

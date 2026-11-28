@@ -1,0 +1,58 @@
+{
+  "_not": "Tipik başlangıç değerleri. Projeye göre kontrol edin ve gerekirse proje.json içinde ezin.",
+  "il_dis_sicakliklari_C": {
+    "_kaynak": "TS 2164'te sık kullanılan proje dış sıcaklıkları — ilçe/rakıma göre değişebilir, kontrol edin.",
+    "Adana": 0, "Ankara": -12, "Antalya": 3, "Bursa": -6, "Diyarbakır": -9,
+    "Elazığ": -12, "Erzurum": -21, "Eskişehir": -12, "Gaziantep": -9, "İstanbul": -3,
+    "İzmir": 0, "Kars": -24, "Kayseri": -15, "Konya": -12, "Malatya": -12,
+    "Mardin": -6, "Samsun": -3, "Sivas": -18, "Şanlıurfa": -6, "Trabzon": -3,
+    "Van": -15, "Batman": -9
+  },
+  "ic_sicakliklar_C": {
+    "salon": 20, "oturma": 20, "yatak": 20, "çocuk": 20, "oda": 20, "çalışma": 20,
+    "mutfak": 20, "banyo": 24, "duş": 24, "wc": 15, "tuvalet": 15,
+    "hol": 15, "antre": 15, "koridor": 15, "giriş": 15, "merdiven": 10,
+    "kiler": 10, "depo": 10, "_diger": 20
+  },
+  "yapi_elemanlari": {
+    "DD": {"ad": "Dış duvar", "U": 0.50},
+    "P":  {"ad": "Pencere (PVC, çift cam)", "U": 2.40},
+    "DK": {"ad": "Dış kapı", "U": 3.00},
+    "T":  {"ad": "Çatı / tavan (dışa karşı)", "U": 0.40},
+    "D":  {"ad": "Toprağa oturan döşeme", "U": 0.60},
+    "ID": {"ad": "İç duvar (ısıtılmayan mahale)", "U": 2.00},
+    "IT": {"ad": "Ara kat döşeme/tavan (ısıtılmayana)", "U": 1.50}
+  },
+  "yon_artirimlari_ZH": {
+    "_kaynak": "TS 2164 yön artırımı (oran)",
+    "K": 0.05, "KD": 0.05, "KB": 0.05, "D": 0.0, "B": 0.0,
+    "GD": -0.05, "GB": -0.05, "G": -0.05
+  },
+  "isletme_artirimi_ZD": 0.07,
+  "hava_degisim_sayisi_1_h": {"_diger": 0.5, "banyo": 1.0, "mutfak": 1.0, "wc": 1.0},
+  "zemin_sicakligi_C": 5,
+  "pencere_yuksekligi_m": 1.5,
+  "kat_yuksekligi_m": 2.9,
+  "su_rejimi_C": {"gidis": 80, "donus": 60},
+  "boru": {
+    "_kaynak": "Orta seri çelik boru (TS 301) iç çapları, mm",
+    "seri": [
+      {"ad": "1/2\"",   "DN": 15,  "ic_cap_mm": 16.0},
+      {"ad": "3/4\"",   "DN": 20,  "ic_cap_mm": 21.6},
+      {"ad": "1\"",     "DN": 25,  "ic_cap_mm": 27.2},
+      {"ad": "1 1/4\"", "DN": 32,  "ic_cap_mm": 35.9},
+      {"ad": "1 1/2\"", "DN": 40,  "ic_cap_mm": 41.8},
+      {"ad": "2\"",     "DN": 50,  "ic_cap_mm": 53.0},
+      {"ad": "2 1/2\"", "DN": 65,  "ic_cap_mm": 68.8},
+      {"ad": "3\"",     "DN": 80,  "ic_cap_mm": 80.8},
+      {"ad": "4\"",     "DN": 100, "ic_cap_mm": 105.3}
+    ],
+    "puruzluluk_mm": 0.045,
+    "max_R_Pa_m": 100,
+    "max_hiz_m_s": 1.0,
+    "yerel_kayip_orani": 0.30,
+    "radyator_bag_boyu_m": 3.0,
+    "radyator_vana_kaybi_kPa": 5.0,
+    "kazan_kaybi_kPa": 5.0
+  }
+}

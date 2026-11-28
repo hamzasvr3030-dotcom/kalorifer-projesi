@@ -1,0 +1,444 @@
+{
+  "proje": {
+    "ad": "Örnek Apartman",
+    "il": "Diyarbakır",
+    "dis_sicaklik_C": null,
+    "su_rejimi_C": {
+      "gidis": 80,
+      "donus": 60
+    },
+    "otomatik_tavan_doseme": true
+  },
+  "yapi_elemanlari": {},
+  "katlar": [
+    {
+      "ad": "Zemin Kat",
+      "kot_m": 0,
+      "yukseklik_m": 2.9
+    },
+    {
+      "ad": "1. Kat",
+      "kot_m": 2.9,
+      "yukseklik_m": 2.9
+    }
+  ],
+  "kolonlar": [
+    {
+      "ad": "K1",
+      "kazandan_mesafe_m": 6
+    },
+    {
+      "ad": "K2",
+      "kazandan_mesafe_m": 14
+    }
+  ],
+  "mahaller": [
+    {
+      "no": "P1-01",
+      "ad": "SALON",
+      "kat": "Zemin Kat",
+      "kolon": "K1",
+      "alan_m2": 22.5,
+      "elemanlar": [
+        {
+          "tip": "DD",
+          "yon": "G",
+          "en": 5.0,
+          "boy": "kat"
+        },
+        {
+          "tip": "P",
+          "yon": "G",
+          "en": 1.2,
+          "boy": "pencere"
+        },
+        {
+          "tip": "P",
+          "yon": "G",
+          "en": 1.2,
+          "boy": "pencere"
+        },
+        {
+          "tip": "DD",
+          "yon": "B",
+          "en": 4.5,
+          "boy": "kat"
+        },
+        {
+          "tip": "P",
+          "yon": "B",
+          "en": 1.2,
+          "boy": "pencere"
+        }
+      ],
+      "_merkez": [
+        2.5,
+        2.25
+      ]
+    },
+    {
+      "no": "P1-02",
+      "ad": "YATAK ODASI",
+      "kat": "Zemin Kat",
+      "kolon": "K2",
+      "alan_m2": 22.5,
+      "elemanlar": [
+        {
+          "tip": "DD",
+          "yon": "G",
+          "en": 5.0,
+          "boy": "kat"
+        },
+        {
+          "tip": "P",
+          "yon": "G",
+          "en": 1.2,
+          "boy": "pencere"
+        },
+        {
+          "tip": "DD",
+          "yon": "D",
+          "en": 4.5,
+          "boy": "kat"
+        },
+        {
+          "tip": "P",
+          "yon": "D",
+          "en": 1.2,
+          "boy": "pencere"
+        }
+      ],
+      "_merkez": [
+        7.5,
+        2.25
+      ]
+    },
+    {
+      "no": "P1-03",
+      "ad": "MUTFAK",
+      "kat": "Zemin Kat",
+      "kolon": "K1",
+      "alan_m2": 14.0,
+      "elemanlar": [
+        {
+          "tip": "DD",
+          "yon": "K",
+          "en": 4.0,
+          "boy": "kat"
+        },
+        {
+          "tip": "P",
+          "yon": "K",
+          "en": 1.2,
+          "boy": "pencere"
+        },
+        {
+          "tip": "DD",
+          "yon": "B",
+          "en": 3.5,
+          "boy": "kat"
+        },
+        {
+          "tip": "P",
+          "yon": "B",
+          "en": 1.2,
+          "boy": "pencere"
+        }
+      ],
+      "_merkez": [
+        2.0,
+        6.25
+      ]
+    },
+    {
+      "no": "P1-04",
+      "ad": "HOL",
+      "kat": "Zemin Kat",
+      "kolon": "K2",
+      "alan_m2": 7.0,
+      "elemanlar": [
+        {
+          "tip": "DD",
+          "yon": "K",
+          "en": 2.0,
+          "boy": "kat"
+        }
+      ],
+      "_merkez": [
+        5.0,
+        6.25
+      ],
+      "radyator": false
+    },
+    {
+      "no": "P1-05",
+      "ad": "BANYO",
+      "kat": "Zemin Kat",
+      "kolon": "K2",
+      "alan_m2": 7.0,
+      "elemanlar": [
+        {
+          "tip": "DD",
+          "yon": "K",
+          "en": 2.0,
+          "boy": "kat"
+        },
+        {
+          "tip": "P",
+          "yon": "K",
+          "en": 1.2,
+          "boy": "pencere"
+        }
+      ],
+      "_merkez": [
+        7.0,
+        6.25
+      ]
+    },
+    {
+      "no": "P1-06",
+      "ad": "ÇOCUK ODASI",
+      "kat": "Zemin Kat",
+      "kolon": "K2",
+      "alan_m2": 7.0,
+      "elemanlar": [
+        {
+          "tip": "DD",
+          "yon": "D",
+          "en": 3.5,
+          "boy": "kat"
+        },
+        {
+          "tip": "P",
+          "yon": "D",
+          "en": 1.2,
+          "boy": "pencere"
+        },
+        {
+          "tip": "DD",
+          "yon": "K",
+          "en": 2.0,
+          "boy": "kat"
+        },
+        {
+          "tip": "P",
+          "yon": "K",
+          "en": 1.2,
+          "boy": "pencere"
+        }
+      ],
+      "_merkez": [
+        9.0,
+        6.25
+      ]
+    },
+    {
+      "no": "P2-01",
+      "ad": "SALON",
+      "kat": "1. Kat",
+      "kolon": "K1",
+      "alan_m2": 22.5,
+      "elemanlar": [
+        {
+          "tip": "DD",
+          "yon": "G",
+          "en": 5.0,
+          "boy": "kat"
+        },
+        {
+          "tip": "P",
+          "yon": "G",
+          "en": 1.2,
+          "boy": "pencere"
+        },
+        {
+          "tip": "P",
+          "yon": "G",
+          "en": 1.2,
+          "boy": "pencere"
+        },
+        {
+          "tip": "DD",
+          "yon": "B",
+          "en": 4.5,
+          "boy": "kat"
+        },
+        {
+          "tip": "P",
+          "yon": "B",
+          "en": 1.2,
+          "boy": "pencere"
+        }
+      ],
+      "_merkez": [
+        22.5,
+        2.25
+      ]
+    },
+    {
+      "no": "P2-02",
+      "ad": "YATAK ODASI",
+      "kat": "1. Kat",
+      "kolon": "K2",
+      "alan_m2": 22.5,
+      "elemanlar": [
+        {
+          "tip": "DD",
+          "yon": "G",
+          "en": 5.0,
+          "boy": "kat"
+        },
+        {
+          "tip": "P",
+          "yon": "G",
+          "en": 1.2,
+          "boy": "pencere"
+        },
+        {
+          "tip": "DD",
+          "yon": "D",
+          "en": 4.5,
+          "boy": "kat"
+        },
+        {
+          "tip": "P",
+          "yon": "D",
+          "en": 1.2,
+          "boy": "pencere"
+        }
+      ],
+      "_merkez": [
+        27.5,
+        2.25
+      ]
+    },
+    {
+      "no": "P2-03",
+      "ad": "MUTFAK",
+      "kat": "1. Kat",
+      "kolon": "K1",
+      "alan_m2": 14.0,
+      "elemanlar": [
+        {
+          "tip": "DD",
+          "yon": "K",
+          "en": 4.0,
+          "boy": "kat"
+        },
+        {
+          "tip": "P",
+          "yon": "K",
+          "en": 1.2,
+          "boy": "pencere"
+        },
+        {
+          "tip": "DD",
+          "yon": "B",
+          "en": 3.5,
+          "boy": "kat"
+        },
+        {
+          "tip": "P",
+          "yon": "B",
+          "en": 1.2,
+          "boy": "pencere"
+        }
+      ],
+      "_merkez": [
+        22.0,
+        6.25
+      ]
+    },
+    {
+      "no": "P2-04",
+      "ad": "HOL",
+      "kat": "1. Kat",
+      "kolon": "K2",
+      "alan_m2": 7.0,
+      "elemanlar": [
+        {
+          "tip": "DD",
+          "yon": "K",
+          "en": 2.0,
+          "boy": "kat"
+        }
+      ],
+      "_merkez": [
+        25.0,
+        6.25
+      ],
+      "radyator": false
+    },
+    {
+      "no": "P2-05",
+      "ad": "BANYO",
+      "kat": "1. Kat",
+      "kolon": "K2",
+      "alan_m2": 7.0,
+      "elemanlar": [
+        {
+          "tip": "DD",
+          "yon": "K",
+          "en": 2.0,
+          "boy": "kat"
+        },
+        {
+          "tip": "P",
+          "yon": "K",
+          "en": 1.2,
+          "boy": "pencere"
+        }
+      ],
+      "_merkez": [
+        27.0,
+        6.25
+      ]
+    },
+    {
+      "no": "P2-06",
+      "ad": "ÇOCUK ODASI",
+      "kat": "1. Kat",
+      "kolon": "K2",
+      "alan_m2": 7.0,
+      "elemanlar": [
+        {
+          "tip": "DD",
+          "yon": "D",
+          "en": 3.5,
+          "boy": "kat"
+        },
+        {
+          "tip": "P",
+          "yon": "D",
+          "en": 1.2,
+          "boy": "pencere"
+        },
+        {
+          "tip": "DD",
+          "yon": "K",
+          "en": 2.0,
+          "boy": "kat"
+        },
+        {
+          "tip": "P",
+          "yon": "K",
+          "en": 1.2,
+          "boy": "pencere"
+        }
+      ],
+      "_merkez": [
+        29.0,
+        6.25
+      ]
+    }
+  ],
+  "_okuma_bilgisi": {
+    "olcek": 0.01,
+    "olcek_kaynak": "$INSUNITS=5",
+    "mahal_sayisi": 12,
+    "plan_grubu": 2,
+    "pencere_bloku": 20,
+    "atanmayan_pencere": 0,
+    "uyari": "Plan grupları kat adayıdır; hangi planın hangi kat olduğunu, kotları, U değerlerini, il/dış sıcaklığı ve kolon atamalarını kullanıcıyla doğrulayın."
+  }
+}
