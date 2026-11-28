@@ -1,9 +1,14 @@
 # kalorifer-projesi — Claude Code skill'i
 
-DWG/DXF mimari plandan **kalorifer tesisatı ön projesi**:
-TS 2164 ısı kaybı → panel radyatör seçimi → boru çapı, kritik devre, pompa → kolon şeması → **PDF rapor**.
+DWG/DXF mimari plandan **kalorifer tesisatı projesi**, Dicle Üniv. *Isıtma Havalandırma* ders notundaki
+TS 2164 yöntemi ve çizelge formlarıyla:
 
-Örnek çıktı: [`ornek/Ornek_Kalorifer_Projesi.pdf`](ornek/Ornek_Kalorifer_Projesi.pdf)
+**Isı kaybı cetveli** (17 sütun, ZD/ZH/ZW, sızıntı Qs = Σ(a·l)·R·H·ΔT·Ze) → **Radyatör ve donanım çizelgesi**
+(döküm dilimli) → **Kazan** → **Boru çapı hesabı çizelgesi** (kritik devre, Tablo Ek-8) → **ζ çizelgesi**
+→ **Pompa** → **Kolon şeması** → tek **PDF**.
+
+Örnek çıktı: [`ornek/Ornek_Apartman_Kalorifer.pdf`](ornek/Ornek_Apartman_Kalorifer.pdf) (5 kat, 2040 m²).
+Ders notundaki 112 nolu oda örneği birebir tutar (q₀ 1161 W, Qh 1300 W, Qs 152 W, QT 1452 W, 12 dilim).
 
 ## Gerekenler
 - [Claude Code](https://claude.com/claude-code)
@@ -42,7 +47,7 @@ ve yazın:
 Claude planı okur, eksik bilgileri (hangi plan hangi kat, yalıtım/U değerleri, kolonlar) sorar,
 hesaplar ve PDF'i klasöre kaydeder.
 
-Kurulumu denemek için örnek plan:
+Kurulumu denemek için örnek plan (5 katlı, 2040 m²):
 ```cmd
 py "%USERPROFILE%\.claude\skills\kalorifer-projesi\ornek\ornek_ciz.py" ornek_plan.dxf
 ```
@@ -52,22 +57,23 @@ sonra Claude'a: *"ornek_plan.dxf için kalorifer projesi hazırla, il Diyarbakı
 ```cmd
 set S=%USERPROFILE%\.claude\skills\kalorifer-projesi\scripts
 py "%S%\dwg_oku.py" plan.dxf -o proje_taslak.json --il Diyarbakır
-rem proje_taslak.json dosyasını proje.json olarak düzenleyin (katlar, kolonlar, U değerleri)
+rem proje_taslak.json -> proje.json: katlar, kolonlar, U değerleri (örnek: ornek\ornek_proje.json)
 py "%S%\hesapla.py" proje.json -o sonuc.json
 py "%S%\rapor.py" sonuc.json -o Kalorifer_Projesi.pdf
 ```
 
 ## Ne yapar
-| Adım | Açıklama |
+| Adım | Ders notu |
 |---|---|
-| Plan okuma | Kapalı polyline'ları mahal sayar, içindeki yazıdan adını alır; dış duvarları ve yönlerini (K, G, D, B…) bulur; pencere bloklarını en yakın dış duvara atar; ayrı plan gruplarını kat adayı olarak ayırır |
-| Isı kaybı | Q = ΣU·A·Δt·(1+Z_D+Z_H) + 0,34·n·V·Δt — mahal adından iç sıcaklık (banyo 24, hol 15…) |
-| Radyatör | EN 442 değerleri ΔT_lm ile düzeltilir, en küçük standart boy seçilir |
-| Boru | Darcy–Weisbach, R ≤ 100 Pa/m, v ≤ 1 m/s; kritik devre ve pompa debi/basma yüksekliği |
-| Çıktı | Hesap raporu PDF + vektörel kolon şeması PDF + PNG |
+| Plan okuma | Mahaller, dış duvarlar ve yönleri, pencereler, komşu mahaller (iç duvar kayıpları için) |
+| Isı kaybı cetveli | s.288–295: q₀ = U·A·ΔT, Z = 1+ZD+ZH+ZW (Çizelge 7.8, EK III-8, Çizelge 7.9) |
+| Sızıntı | s.296–302: Qs = Σ(a·l)·R·H·ΔT·Ze (EK III-10/11/12, H tablosu) |
+| Radyatör | s.317–319: döküm radyatör kataloğu, dilim = ⌈QT/W_dilim⌉, donanım |
+| Kazan | s.316: QK = Qh(1+ZR) |
+| Boru çapı | s.328–344: kritik devre, Tablo Ek-8, ζ çizelgesi, H = ΣLR+ΣZ, pompa Vp/Hp |
+| Kolon şeması | s.321–327 düzeninde |
 
-Varsayılanlar (`veri/varsayilanlar.json`): il dış sıcaklıkları, iç sıcaklıklar, U değerleri,
-yön artırımları, boru serisi. Radyatör kataloğu: `veri/radyator_katalog.json` — kendi markanızın değerleriyle değiştirin.
+Tablolar `veri/` klasöründe (ts2164.json, radyator_katalog.json, boru_tablosu.json); yöntem `referans/yontem.md`.
 
 ## Uyarı
 Bu bir **ön proje** hesabıdır. Resmi onaya gidecek proje yetkili makine mühendisince kontrol

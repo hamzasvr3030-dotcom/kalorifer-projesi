@@ -1,0 +1,18 @@
+{"proje":{"ad":"Dicle Ünv. 500 kişilik Yurt","il":"Diyarbakır","bina_tipi":"yurt","otomatik_tavan_doseme":false,"otomatik_ic_duvar":false},
+ "katlar":[{"ad":"1. Kat","yukseklik_m":3.35}],
+ "kolonlar":[{"ad":"K1","kazandan_mesafe_m":10}],
+ "mahaller":[{"no":"112","ad":"Tek kişilik oda","kat":"1. Kat","kolon":"K1","ic_sicaklik_C":20,"alan_m2":16,
+  "sizinti":{"Ze":2,"R":0.9,"H":0.97},
+  "elemanlar":[
+   {"isaret":"ÇCP","yon":"K","uzunluk_m":1.3,"yukseklik_m":1.8,"l_m":2.0,"a":1.5},
+   {"isaret":"DD2","yon":"K","kalinlik_cm":35,"uzunluk_m":0.25,"yukseklik_m":3.35,"cikarilan_m2":0},
+   {"isaret":"DD1","yon":"K","kalinlik_cm":35,"uzunluk_m":3.30,"yukseklik_m":3.35,"cikarilan_m2":3.2},
+   {"isaret":"DD2","yon":"D","kalinlik_cm":35,"uzunluk_m":2.65,"yukseklik_m":3.35,"cikarilan_m2":0},
+   {"isaret":"DD1","yon":"D","kalinlik_cm":35,"uzunluk_m":7.85,"yukseklik_m":3.35,"cikarilan_m2":8.9},
+   {"isaret":"İD2","yon":"B","kalinlik_cm":30,"uzunluk_m":2.05,"yukseklik_m":3.35,"karsi_sicaklik_C":20,"cikarilan_m2":0},
+   {"isaret":"İD1","yon":"B","kalinlik_cm":18,"uzunluk_m":2.92,"yukseklik_m":3.35,"karsi_sicaklik_C":15,"cikarilan_m2":0},
+   {"isaret":"İD1","yon":"B","kalinlik_cm":18,"uzunluk_m":4.40,"yukseklik_m":3.35,"karsi_sicaklik_C":20,"cikarilan_m2":2},
+   {"isaret":"İK","yon":"G","uzunluk_m":1,"yukseklik_m":2.2,"karsi_sicaklik_C":15},
+   {"isaret":"İD1","yon":"G","kalinlik_cm":18,"uzunluk_m":1.95,"yukseklik_m":3.35,"karsi_sicaklik_C":15,"cikarilan_m2":2.2},
+   {"isaret":"Dö","uzunluk_m":4,"yukseklik_m":4,"karsi_sicaklik_C":15},
+   {"isaret":"Ta","uzunluk_m":4,"yukseklik_m":4,"karsi_sicaklik_C":20}]}]}

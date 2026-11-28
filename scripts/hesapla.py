@@ -1,325 +1,544 @@
 #!/usr/bin/env python3
 """
-Isı kaybı (TS 2164 yaklaşımı) + radyatör seçimi + boru çapı + kritik devre/pompa.
+Kalorifer tesisatı hesabı — Dicle Üniv. Isıtma Havalandırma ders notu (TS 2164) yöntemi.
 
-Kullanım:
   python hesapla.py proje.json -o sonuc.json
 
-Formüller (ayrıntı: referans/yontem.md):
-  Q_T  = Σ U·A·(ti − tk)                        iletim
-  Q_h  = Q_T · (1 + Z_D + Z_H)                  işletme + yön artırımı
-  Q_S  = 0.34 · n · V · (ti − td)               havalandırma/sızıntı (hava değişim yöntemi)
-  Q    = Q_h + Q_S
-  Radyatör: Q_kat = Q_nom · (ΔT_lm / 49.83)^n
-  Boru: Darcy–Weisbach + Swamee–Jain, R ≤ R_max ve v ≤ v_max olan en küçük çap
+1) Isı kaybı cetveli (17 sütun):  A = Uzunluk·Yükseklik·Miktar − Çıkarılan
+   q0 = U·A·ΔT ;  Z = 1 + ZD + ZH + ZW ;  Qh = q0·Z
+   ZD: D = q0 / (Atop·(ti−td)) ile Çizelge 7.8 ; ZH: EK III-8 ; ZW: Çizelge 7.9
+2) Sızıntı:  Qs = Σ(a·l)·R·H·ΔT·Ze  (H, W·h/m³K)       →  QT = Qh + Qs
+3) Radyatör: döküm dilimli katalog (90/70, oda sıcaklığına göre W/dilim), dilim = ⌈QT / W_dilim⌉
+4) Kazan:    QK = Qh_ısıtıcılar·(1+ZR)
+5) Boru:     Tablo Ek-8 (kcal/h, ΔT=20 K) — R seçilir, en küçük uygun çap, aynı sütunda gerçek R ve v okunur
+             Kritik devre (pompadan en uzak ısıtıcı), parçalar ısıtıcıdan kazana numaralanır,
+             Z = Σζ·ρv²/2 ;  H = ΣLR + ΣZ ;  Hp = H + artırım ;  Vp = 3,6·Qk/(c·ρ·ΔT)
 """
 import argparse, json, math, sys
-try:  # Windows konsolunda Türkçe/özel karakterler için
+from pathlib import Path
+try:  # Windows konsolunda Türkçe karakterler için
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except Exception:
     pass
 
-from pathlib import Path
-
 KOK = Path(__file__).resolve().parent.parent
-W2KCAL = 0.8598
+W2KCAL = 1 / 1.163
+DIK_KOSE = {frozenset("KD"): "KD", frozenset("KB"): "KB", frozenset("GD"): "GD", frozenset("GB"): "GB"}
 
 
-def yukle_json(p):
+def oku(p):
     return json.loads(Path(p).read_text(encoding="utf-8"))
 
 
-def birlestir(var, ust):
-    """varsayılanları proje içindeki değerlerle ez (sığ+1 seviye)."""
-    out = dict(var)
-    for k, v in (ust or {}).items():
-        if isinstance(v, dict) and isinstance(out.get(k), dict):
-            out[k] = {**out[k], **v}
-        else:
-            out[k] = v
-    return out
+def hata(msg):
+    sys.exit("HATA: " + msg)
+
+
+# ------------------------------------------------------------------ yardımcılar
+def interp(x, xs, ys):
+    if x <= xs[0]:
+        return ys[0]
+    if x >= xs[-1]:
+        return ys[-1]
+    for i in range(len(xs) - 1):
+        if xs[i] <= x <= xs[i + 1]:
+            t = (x - xs[i]) / (xs[i + 1] - xs[i])
+            return ys[i] + t * (ys[i + 1] - ys[i])
 
 
 def ic_sicaklik(ad, tablo):
-    a = ad.lower()
-    for k, v in tablo.items():
-        if not k.startswith("_") and k in a:
+    a = ad.lower().replace("İ", "i")
+    for k, v in tablo:
+        if k.startswith("_"):
+            continue
+        if k in a:
             return v
-    return tablo.get("_diger", 20)
+    return dict((k, v) for k, v in tablo).get("_diger", 20)
 
 
-def hava_degisimi(ad, tablo):
-    a = ad.lower()
-    for k, v in tablo.items():
-        if not k.startswith("_") and k in a:
-            return v
-    return tablo.get("_diger", 0.5)
+def zd_bul(D, isletme, T):
+    s = T["isletme_bicimi"]["D_sinirlari"]
+    i = 0 if D <= s[0] else 1 if D <= s[1] else 2 if D <= s[2] else 3
+    return T["isletme_bicimi"]["ZD_yuzde"][isletme][i]
 
 
-def isi_kaybi(proje, V):
-    p = proje["proje"]
-    td = p.get("dis_sicaklik_C")
-    if td is None:
-        il = p.get("il", "")
-        td = V["il_dis_sicakliklari_C"].get(il)
-        if td is None:
-            sys.exit(f"Dış sıcaklık yok: proje.dis_sicaklik_C girin ya da tanımlı bir il yazın (il='{il}').")
-    ZD = p.get("isletme_artirimi_ZD", V["isletme_artirimi_ZD"])
-    tz = p.get("zemin_sicakligi_C", V["zemin_sicakligi_C"])
-    elem_tip = {**V["yapi_elemanlari"], **proje.get("yapi_elemanlari", {})}
-    katlar = proje["katlar"]
-    sira = sorted(range(len(katlar)),
-                  key=lambda i: (katlar[i].get("kot_m") is None, katlar[i].get("kot_m") or i))
-    kat_sirali = [katlar[i] for i in sira]
+def zh_bul(yonler, T):
+    yonler = [y for y in yonler if y in T["ZH_yuzde"]]
+    if not yonler:
+        return 0, "-"
+    tek = set(yonler)
+    if len(tek) == 1:
+        y = yonler[0]
+        return T["ZH_yuzde"][y], y
+    if len(tek) == 2 and all(len(y) == 1 for y in tek) and frozenset("".join(tek)) in DIK_KOSE:
+        y = DIK_KOSE[frozenset("".join(tek))]
+        return T["ZH_yuzde"][y], y
+    y = max(tek, key=lambda k: T["ZH_yuzde"][k])
+    return T["ZH_yuzde"][y], y
+
+
+def zw_bul(kat_no, kat_sayisi, T):
+    if kat_sayisi < 4:
+        return 0
+    satir = T["ZW_tablosu"][str(min(kat_sayisi, 15))]
+    for yuzde, katlar in satir:
+        if kat_no in katlar:
+            return yuzde
+    return satir[-1][0] if kat_no > max(max(k) for _, k in satir) else 0
+
+
+def W_oran(h, T, kapi_kanat=None):
+    W = T["sizinti"]["W_l_bolu_A"]
+    if kapi_kanat == 2:
+        return W["iki_kanatli_kapi"]
+    if kapi_kanat == 1:
+        return W["tek_kanatli_kapi"]
+    xs, ys = zip(*W["pencere"])
+    return interp(h, list(xs), list(ys))
+
+
+# ------------------------------------------------------------------ 1-2) ısı kaybı
+def isi_kaybi(P, T):
+    pr = P["proje"]
+    bina = pr.get("bina_tipi", "konut")
+    if pr.get("dis_sicaklik_C") is not None:
+        td, ruz = pr["dis_sicaklik_C"], pr.get("ruzgarli", False)
+    else:
+        v = T["dis_sicakliklar_C"].get(pr.get("il", ""))
+        if not v:
+            hata(f"'{pr.get('il')}' için dış sıcaklık yok; proje.dis_sicaklik_C ve proje.ruzgarli girin.")
+        td, ruz = v
+        ruz = pr.get("ruzgarli", ruz)
+    isletme = pr.get("isletme", T["isletme_bicimi"]["varsayilan"].get(bina, "I"))
+    ic_tablo = T["ic_sicakliklar_C"].get(bina, T["ic_sicakliklar_C"]["konut"])
+    EL = {**T["yapi_elemanlari"], **P.get("yapi_elemanlari", {})}
+    for k, v in P.get("yapi_elemanlari", {}).items():
+        EL[k] = {**T["yapi_elemanlari"].get(k, {}), **v}
+    eski = T["eski_kodlar"]
+
+    # sızıntı parametreleri
+    S = T["sizinti"]
+    cerceve = pr.get("pencere_cercevesi", "ahsap_plastik_sizdirmaz")
+    a_def = pr.get("a", S["a_m3_mh"][cerceve])
+    bd = pr.get("bina_durumu", {})
+    bolge = "ruzgarli" if ruz else "normal"
+    H_def = pr.get("H", S["H_Wh_m3K"][bolge][bd.get("konum", "serbest")][0 if bd.get("nizam", "ayrik") == "bitisik" else 1])
+
+    katlar = P["katlar"]
+    for i, k in enumerate(katlar):
+        k.setdefault("kat_no", i + 1)
+        k.setdefault("yukseklik_m", 3.0)
     kat_map = {k["ad"]: k for k in katlar}
-    en_ust, en_alt = kat_sirali[-1]["ad"], kat_sirali[0]["ad"]
-    pen_h = p.get("pencere_yuksekligi_m", V["pencere_yuksekligi_m"])
+    kat_sayisi = pr.get("bina_kat_sayisi", len(katlar))
+    en_alt, en_ust = katlar[0]["ad"], katlar[-1]["ad"]
+    toprak = pr.get("toprak_sicakligi_C", 5)
+    cati = pr.get("cati_arasi_sicakligi_C", td)
+
+    # önce tüm mahallerin iç sıcaklığı (komşu ΔT için)
+    ti_map = {}
+    for m in P["mahaller"]:
+        if m["kat"] not in kat_map:
+            hata(f"{m['no']}: '{m['kat']}' katı tanımlı değil.")
+        ti_map[m["no"]] = m.get("ic_sicaklik_C", ic_sicaklik(m["ad"], ic_tablo))
 
     sonuc = []
-    for m in proje["mahaller"]:
-        kat = kat_map.get(m["kat"])
-        if not kat:
-            sys.exit(f"{m['no']}: '{m['kat']}' katı katlar listesinde yok.")
-        h = kat.get("yukseklik_m") or V["kat_yuksekligi_m"]
-        ti = m.get("ic_sicaklik_C", ic_sicaklik(m["ad"], V["ic_sicakliklar_C"]))
-        elemanlar = [dict(e) for e in m.get("elemanlar", [])]
-        if p.get("otomatik_tavan_doseme", True) and m.get("alan_m2"):
-            tipler = {e["tip"] for e in elemanlar}
-            if m["kat"] == en_ust and "T" not in tipler and "IT" not in tipler:
-                elemanlar.append({"tip": "T", "yon": "-", "alan": m["alan_m2"], "_oto": True})
-            if m["kat"] == en_alt and "D" not in tipler:
-                elemanlar.append({"tip": "D", "yon": "-", "alan": m["alan_m2"], "_oto": True})
+    for m in P["mahaller"]:
+        if m.get("isitilmiyor"):          # merdiven kovası, kazan dairesi vb.: sadece komşu sıcaklığı olarak kullanılır
+            continue
+        kat = kat_map[m["kat"]]
+        h = kat["yukseklik_m"]
+        ti = ti_map[m["no"]]
+        el = [dict(e) for e in m.get("elemanlar", [])]
+        for e in el:
+            e["isaret"] = eski.get(e.get("isaret") or e.get("tip"), e.get("isaret") or e.get("tip"))
+        isaretler = {e["isaret"] for e in el}
+        # otomatik iç duvarlar (DWG'den gelen komşuluklar)
+        if pr.get("otomatik_ic_duvar", True):
+            for k in m.get("komsular", []):
+                tk = ti_map.get(k["no"])
+                if tk is not None and ti - tk > 0 and not any(e.get("komsu") == k["no"] for e in el):
+                    el.append({"isaret": "İD", "yon": k.get("yon", "-"), "uzunluk_m": k["uzunluk_m"],
+                               "yukseklik_m": "kat", "komsu": k["no"], "_oto": True})
+        # otomatik döşeme / tavan
+        if pr.get("otomatik_tavan_doseme", True) and m.get("alan_m2"):
+            if "Dö" not in isaretler:
+                el.append({"isaret": "Dö", "yon": "", "alan_m2": m["alan_m2"], "_oto": True,
+                           **({"karsi_sicaklik_C": toprak, "U": EL["Dö_toprak"]["U"]} if m["kat"] == en_alt
+                              else {"karsi_sicaklik_C": ti})})
+            if "Ta" not in isaretler:
+                el.append({"isaret": "Ta", "yon": "", "alan_m2": m["alan_m2"], "_oto": True,
+                           **({"karsi_sicaklik_C": cati, "U": EL["Ta_çatı"]["U"]} if m["kat"] == en_ust
+                              else {"karsi_sicaklik_C": ti})})
 
-        satirlar = []
-        for e in elemanlar:
-            if "alan" in e:
-                A = float(e["alan"])
-            else:
-                boy = e.get("boy", "kat")
-                boy = h if boy == "kat" else pen_h if boy == "pencere" else float(boy)
-                A = float(e["en"]) * boy
-            A *= e.get("adet", 1)
-            satirlar.append({**e, "A": A})
-        # pencere/kapı alanlarını aynı yöndeki dış duvardan düş
-        for s in satirlar:
-            if s.get("duvardan_dus") or (s["tip"] in ("P", "DK") and s.get("duvardan_dus") is not False):
-                duvar = next((d for d in satirlar if d["tip"] == "DD" and d.get("yon") == s.get("yon")
-                              and d["A"] - s["A"] > 0.01), None)
-                if duvar:
-                    duvar["A"] -= s["A"]
-        QT = 0.0
-        tablo = []
-        dis_yonler = []
-        for s in satirlar:
-            tip = elem_tip.get(s["tip"])
+        satir = []
+        for e in el:
+            tip = EL.get(e["isaret"])
             if not tip:
-                sys.exit(f"{m['no']}: bilinmeyen eleman tipi {s['tip']}")
-            U = s.get("U", tip["U"])
-            if "karsi_sicaklik_C" in s:
-                tk = s["karsi_sicaklik_C"]
-            elif s["tip"] == "D":
-                tk = tz
+                hata(f"{m['no']}: bilinmeyen yapı bileşeni '{e['isaret']}'")
+            if "alan_m2" in e:
+                L, Y = e.get("uzunluk_m", round(math.sqrt(e["alan_m2"]), 2)), None
+                At = float(e["alan_m2"])
             else:
+                L = float(e["uzunluk_m"])
+                Y = e.get("yukseklik_m", "kat")
+                Y = h if Y == "kat" else float(Y)
+                At = L * Y
+            if "alan_m2" in e and "uzunluk_m" in e:
+                Y = round(At / L, 2)
+            mik = e.get("miktar", 1)
+            # karşı sıcaklık
+            if "karsi_sicaklik_C" in e:
+                tk = e["karsi_sicaklik_C"]
+            elif e.get("komsu"):
+                tk = ti_map.get(e["komsu"], ti)
+            elif tip.get("dis"):
                 tk = td
-            dT = ti - tk
-            q = U * s["A"] * dT
-            QT += q
-            if s["tip"] in ("DD", "P", "DK") and tk == td and s.get("yon") in V["yon_artirimlari_ZH"]:
-                dis_yonler.append(s["yon"])
-            tablo.append({"tip": s["tip"], "ad": tip["ad"], "yon": s.get("yon", "-"),
-                          "A_m2": round(s["A"], 2), "U": U, "dT": dT, "Q_W": round(q, 1),
-                          "oto": bool(s.get("_oto"))})
-        ZH = max((V["yon_artirimlari_ZH"][y] for y in dis_yonler), default=0.0)
-        ZH = m.get("yon_artirimi_ZH", ZH)
-        Qh = QT * (1 + ZD + ZH)
+            else:
+                tk = e.get("karsi_sicaklik_C", ti)
+            dT = max(0, ti - tk)
+            satir.append({"isaret": e["isaret"], "yon": e.get("yon", ""), "kalinlik_cm": e.get("kalinlik_cm", ""),
+                          "uzunluk_m": L, "yukseklik_m": Y, "toplam_alan_m2": At, "miktar": mik,
+                          "cikarilan_m2": float(e.get("cikarilan_m2", 0)), "U": e.get("U", tip["U"]),
+                          "dT": dT, "dis": bool(tip.get("dis")) and tk == td, "acilir": bool(tip.get("acilir")),
+                          "kapi": bool(tip.get("kapi")), "oto": bool(e.get("_oto")), "kanat": e.get("kanat"),
+                          "l_m": e.get("l_m"), "a": e.get("a"), "komsu": e.get("komsu"),
+                          "_otomatik_cikar": "cikarilan_m2" not in e})
+        # açıklıkların alanını ait olduğu duvardan çıkar (aynı yön, aynı karşı ortam)
+        for s in satir:
+            if s["acilir"] or s["isaret"] == "İK":
+                A = s["toplam_alan_m2"] * s["miktar"]
+                aday = [d for d in satir if not (d["acilir"] or d["kapi"]) and d["yon"] == s["yon"]
+                        and d["dis"] == s["dis"] and d["isaret"] not in ("Ta", "Dö") and d["_otomatik_cikar"]
+                        and (not s["komsu"] or d["komsu"] == s["komsu"])
+                        and d["toplam_alan_m2"] * d["miktar"] - d["cikarilan_m2"] - A > 0.01]
+                if aday:
+                    max(aday, key=lambda d: d["toplam_alan_m2"])["cikarilan_m2"] += A
+        q0 = Atop = 0.0
+        for s in satir:
+            s["A_m2"] = s["toplam_alan_m2"] * s["miktar"] - s["cikarilan_m2"]
+            s["q0_W"] = s["U"] * s["A_m2"] * s["dT"]
+            q0 += s["q0_W"]
+            Atop += s["A_m2"]
+        dTd = ti - td
+        D = q0 / (Atop * dTd) if Atop and dTd > 0 else 0
+        ZD = m.get("ZD", zd_bul(D, isletme, T))
+        ZH, kose = zh_bul([s["yon"] for s in satir if s["dis"] and s["dT"] > 0 and not s["oto"]], T)
+        ZH = m.get("ZH", ZH)
+        ZW = m.get("ZW", zw_bul(kat["kat_no"], kat_sayisi, T))
+        Z = 1 + (ZD + ZH + ZW) / 100
+        Qh = q0 * Z
+
+        # sızıntı
+        acik = [s for s in satir if s["acilir"] and s["dis"]]
+        siz = None
+        if m.get("sizinti", True) is not False:
+            ovr = m.get("sizinti") if isinstance(m.get("sizinti"), dict) else {}
+            if acik:
+                al = 0.0
+                l_top = 0.0
+                for s in acik:
+                    if s["l_m"]:
+                        l = s["l_m"] * s["miktar"]
+                    else:
+                        A1 = s["toplam_alan_m2"]
+                        kan = s["kanat"] if s["kapi"] else None
+                        if s["kapi"] and not kan:
+                            kan = 1
+                        l = W_oran(s["yukseklik_m"] or 1.5, T, kan) * A1 * s["miktar"]
+                    l_top += l
+                    al += (s["a"] or a_def) * l
+                yonler = {s["yon"] for s in acik}
+                Ze = ovr.get("Ze", S["Ze"]["kose"] if len(yonler) >= 2 else S["Ze"]["tek_duvar"])
+                A_dp = sum(s["toplam_alan_m2"] * s["miktar"] for s in acik)
+                A_ik = sum(s["toplam_alan_m2"] * s["miktar"] for s in satir if s["isaret"] == "İK")
+                Rr = ovr.get("R", m.get("R", pr.get("R_oda")))
+                if Rr is None:
+                    tur = "metal" if cerceve.startswith("metal") else "ahsap_plastik"
+                    sinir = S["R"][tur]["sizdirir" if pr.get("ic_kapi_sizdirir", True) else "sizdirmaz"]
+                    Rr = S["R"]["kucuk_oran"] if (not A_ik or A_dp / A_ik < sinir) else S["R"]["buyuk_oran"]
+                dTs = ti - td
+                al = ovr.get("al", al)
+                siz = {"a": round(al / l_top, 2) if l_top else a_def, "l_m": round(ovr.get("l_m", l_top), 2),
+                       "R": Rr, "H": ovr.get("H", H_def), "Ze": Ze, "dT": dTs, "yol": "dış açıklık"}
+                siz["Qs_W"] = siz["a"] * siz["l_m"] * Rr * siz["H"] * dTs * Ze
+            elif pr.get("ic_kapi_sizintisi", True):
+                ik = [s for s in satir if s["isaret"] == "İK" and s["dT"] > 0]
+                if ik:
+                    l_top = sum(2 * (s["uzunluk_m"] + (s["yukseklik_m"] or 2.1)) * s["miktar"] for s in ik)
+                    dTs = max(s["dT"] for s in ik)
+                    Rr = ovr.get("R", pr.get("R_oda", 0.9))
+                    siz = {"a": ovr.get("a", a_def), "l_m": round(ovr.get("l_m", l_top), 2), "R": Rr,
+                           "H": ovr.get("H", H_def), "Ze": ovr.get("Ze", 1.0), "dT": dTs, "yol": "iç kapı"}
+                    siz["Qs_W"] = siz["a"] * siz["l_m"] * Rr * siz["H"] * dTs * siz["Ze"]
+        Qs = siz["Qs_W"] if siz else 0.0
+        QT = Qh + Qs
         alan = m.get("alan_m2") or 0
-        Vh = m.get("hacim_m3", alan * h)
-        n = m.get("hava_degisimi_1_h", hava_degisimi(m["ad"], V["hava_degisim_sayisi_1_h"]))
-        QS = 0.34 * n * Vh * (ti - td) if m.get("sizinti", True) else 0.0
-        Q = Qh + QS
-        sonuc.append({"no": m["no"], "ad": m["ad"], "kat": m["kat"], "kolon": m.get("kolon", "K1"),
-                      "ti": ti, "alan_m2": alan, "hacim_m3": round(Vh, 1),
-                      "elemanlar": tablo, "QT_W": round(QT, 1), "ZD": ZD, "ZH": ZH,
-                      "Qh_W": round(Qh, 1), "n": n, "QS_W": round(QS, 1), "Q_W": round(Q, 1),
-                      "Q_kcal_h": round(Q * W2KCAL), "W_m2": round(Q / alan, 1) if alan else None,
+        V = m.get("hacim_m3", round(alan * m.get("net_yukseklik_m", h), 1))
+        for s in satir:
+            for k in ("dis", "acilir", "kapi", "kanat", "l_m", "a", "_otomatik_cikar"):
+                s.pop(k, None)
+        sonuc.append({"no": m["no"], "ad": m["ad"], "kat": m["kat"], "kat_no": kat["kat_no"],
+                      "kolon": m.get("kolon"), "ti": ti, "alan_m2": alan, "hacim_m3": V,
+                      "satirlar": satir, "q0_W": q0, "Atop_m2": Atop, "D": D, "ZD": ZD, "ZH": ZH,
+                      "kose_yonu": kose, "ZW": ZW, "Z": Z, "Qh_W": Qh, "sizinti": siz, "Qs_W": Qs, "QT_W": QT,
                       "_m": m})
-    return sonuc, td, kat_sirali
+    meta = {"td": td, "ruzgarli": ruz, "isletme": isletme, "bina_tipi": bina, "a": a_def, "H": H_def,
+            "bolge": bolge, "kat_sayisi": kat_sayisi, "cerceve": cerceve}
+    return sonuc, meta
 
 
-def radyator_sec(mahaller, proje, K):
-    tg = proje["proje"]["su_rejimi_C"]["gidis"]
-    tdn = proje["proje"]["su_rejimi_C"]["donus"]
-    tip_sira = ["11", "21", "22", "33"]
-    secimler = []
+# ------------------------------------------------------------------ 3) radyatör
+def radyator(mahaller, P, K):
+    pr = P["proje"]
+    tg, tr = pr.get("rejim_C", K["rejim_C"])
+    tm = (tg + tr) / 2
+    liste = []
     for r in mahaller:
         m = r["_m"]
-        if m.get("radyator") is False or r["Q_W"] <= 0:
-            r["radyatorler"] = []
+        r["radyatorler"] = []
+        if m.get("radyator") is False or r["QT_W"] <= 0:
             continue
-        ti = r["ti"]
-        if tg - ti <= 0 or tdn - ti <= 0:
-            sys.exit(f"{r['no']}: su rejimi iç sıcaklıktan düşük.")
-        dT = (tg - tdn) / math.log((tg - ti) / (tdn - ti)) if tg != tdn else tg - ti
-        f = (dT / K["nominal_dT_K"]) ** K["ustel_n"]
-        tip = str(m.get("radyator_tip", K["varsayilan"]["tip"]))
-        yuk = str(m.get("radyator_yukseklik", K["varsayilan"]["yukseklik"]))
-        adet = int(m.get("radyator_adedi", 1))
-        while True:
-            q_m = K["tipler"][tip][yuk] * f
-            gerek = r["Q_W"] / adet / q_m * 1000
-            boy = next((b for b in K["boylar_mm"] if b >= gerek), None)
-            if boy:
-                break
-            i = tip_sira.index(tip)
-            if i < len(tip_sira) - 1 and "radyator_tip" not in m:
-                tip = tip_sira[i + 1]
+        tip = m.get("radyator_tip", pr.get("radyator_tip", K["varsayilan_tip"]))
+        if tip not in K["tipler"]:
+            hata(f"{r['no']}: katalogda olmayan radyatör tipi {tip}")
+        kt = K["tipler"][tip]
+        Wd = interp(r["ti"], K["oda_sicakliklari"], kt["W"])
+        if (tg, tr) != tuple(K["rejim_C"]):       # 90/70 dışı rejim düzeltmesi
+            Wd *= ((tm - r["ti"]) / (80 - r["ti"])) ** 1.3
+        Wd = round(Wd, 1)
+        n = math.ceil(r["QT_W"] / Wd - 1e-9)
+        grup = int(m.get("radyator_grup", math.ceil(n / K["grup_basina_max_dilim"])))
+        dpg = math.ceil(n / grup)
+        yuz = kt.get("dilim_yuzey_m2")
+        dn = K["donanim_grup_basina"]
+        for g in range(grup):
+            rd = {"etiket": r["no"] if grup == 1 else f"{r['no']}-{g + 1}", "mahal": r["no"], "kat": r["kat"],
+                  "kolon": r["kolon"], "ti": r["ti"], "tip": tip, "grup_adi": kt["grup"],
+                  "W_dilim": Wd, "dilim": dpg, "isi_gucu_W": round(dpg * Wd),
+                  "yuzey_m2": round(dpg * yuz, 2) if yuz else None,
+                  "birim_verim_W_m2": round(Wd / yuz, 1) if yuz else None,
+                  "genislik_mm": kt.get("genislik_mm", int(tip.split("/")[0])),
+                  "yukseklik_mm": kt.get("yukseklik_mm", int(tip.split("/")[1])),
+                  "Q_W": r["QT_W"] / grup, "konsol": dn["konsol"], "kelepce": dn["kelepce"],
+                  "musluk": dn["musluk"], "rekor": dn["rekor"]}
+            r["radyatorler"].append(rd)
+            liste.append(rd)
+    return liste
+
+
+# ------------------------------------------------------------------ 5) boru
+class BoruTablo:
+    def __init__(self, B, P):
+        self.B = B
+        sec = {**B["secim"], **P["proje"].get("boru_secim", {})}
+        self.R_sec = P["proje"].get("R_secim", sec["R_secim_mmSS_m"])
+        self.vmax = sec["max_hiz_m_s"]
+        self.min_i = next(i for i, b in enumerate(B["borular"]) if b["ad"] == sec["min_cap"])
+        self.W_direkt = P["proje"].get("boru_yuku", "W_direkt") != "kcal"   # ders örneği W değerini doğrudan okur
+        tg, tr = P["proje"].get("rejim_C", [90, 70])
+        self.k_dT = 20.0 / (tg - tr)      # Tablo Ek-8 ΔT=20 K içindir; farklı rejimde C sütunu = Q·20/ΔT
+
+    def sec(self, Q_W, min_cap=None):
+        Qt = (Q_W if self.W_direkt else Q_W * W2KCAL) * self.k_dT
+        Rs = self.B["R_mmSS_m"]
+        j_sec = max(i for i, r in enumerate(Rs) if r <= self.R_sec + 1e-9)
+        bas = self.min_i if min_cap is None else max(self.min_i, min_cap)
+        for bi in range(bas, len(self.B["borular"])):
+            b = self.B["borular"][bi]
+            if b["Q"][j_sec] < Qt:
+                continue
+            j = next(j for j in range(len(Rs)) if b["Q"][j] >= Qt)
+            if b["v"][j] > self.vmax:
+                continue
+            return {"bi": bi, "boru": b["ad"], "d_mm": b["ic_cap_mm"], "R": Rs[j], "v": b["v"][j],
+                    "Q_tablo": round(Qt), "Q_C": round(Qt) if abs(self.k_dT - 1) > 1e-6 else None,
+                    "tablo_hucre": b["Q"][j]}
+        b = self.B["borular"][-1]
+        return {"bi": len(self.B["borular"]) - 1, "boru": b["ad"], "d_mm": b["ic_cap_mm"], "R": Rs[-1],
+                "v": b["v"][-1], "Q_tablo": round(Qt), "tablo_hucre": b["Q"][-1], "uyari": "tablo aşıldı"}
+
+    def zeta(self, set_adi, bi, ozel=None):
+        Z = self.B["zeta"]
+        st = ozel or self.B["parca_zeta_setleri"][set_adi]
+        ci = min(bi - 1, 5) if bi >= 1 else 0      # 1/2" -> 0
+        top, detay = 0.0, []
+        for k, adet in st.items():
+            v = Z["sabit"][k] if k in Z["sabit"] else Z["capa_bagli"][k][ci]
+            top += v * adet
+            detay.append(f"{k}×{adet}={v * adet:g}")
+        return round(top, 2), detay
+
+
+def boru(mahaller, rads, P, T, B, kat_sirali):
+    pr = P["proje"]
+    ts = {"kazan_baglanti_m": 2.0, "kolon_dibi_m": 3.0, "radyator_bag_m": 1.0, **P.get("tesisat", {})}
+    BT = BoruTablo(B, P)
+    kat_i = {k["ad"]: i for i, k in enumerate(kat_sirali)}
+    kot = []
+    z = 0.0
+    for k in kat_sirali:
+        kot.append(k.get("kot_m", z) if k.get("kot_m") is not None else z)
+        z = kot[-1] + k["yukseklik_m"]
+    kolonlar = {k["ad"]: dict(k) for k in P.get("kolonlar", [])}
+    for r in rads:
+        if not r["kolon"]:
+            hata(f"{r['mahal']}: kolon atanmamış.")
+        kolonlar.setdefault(r["kolon"], {"ad": r["kolon"], "kazandan_mesafe_m": 10})
+    segs = {}
+
+    def seg(id_, ad, tur, Q, L, set_adi, kolon=None, kat=None, min_cap=None):
+        b = BT.sec(Q, min_cap)
+        segs[id_] = {"id": id_, "ad": ad, "tur": tur, "Q_W": Q, "L1_m": L, "set": set_adi,
+                     "kolon": kolon, "kat": kat, **b}
+        return id_
+
+    toplam = sum(r["Q_W"] for r in rads)
+    s_kazan = seg("kazan", "Kazan – kollektör", "kazan", toplam, ts["kazan_baglanti_m"], "kazan")
+    yol = {}
+    hatlar = {}
+    for k in kolonlar.values():
+        hatlar.setdefault(k.get("ana_hat", "A"), []).append(k)
+    for hat, kl in hatlar.items():
+        kl = [k for k in kl if any(r["kolon"] == k["ad"] for r in rads)]
+        kl.sort(key=lambda k: k.get("kazandan_mesafe_m", 10))
+        onceki = 0.0
+        hat_yol = []
+        for j, k in enumerate(kl):
+            yuk = sum(r["Q_W"] for r in rads if r["kolon"] in [x["ad"] for x in kl[j:]])
+            L = max(0.5, k.get("kazandan_mesafe_m", 10) - onceki)
+            onceki = k.get("kazandan_mesafe_m", 10)
+            sid = seg(f"ana_{hat}_{j}", f"Ana hat {hat}: {'kollektör' if j == 0 else kl[j - 1]['ad']} → {k['ad']}",
+                      "ana", yuk, L, "ana_hat_ilk" if j == 0 else "ana_hat_ara")
+            hat_yol = hat_yol + [sid]
+            # kolon
+            kr = [r for r in rads if r["kolon"] == k["ad"]]
+            fl = sorted({kat_i[r["kat"]] for r in kr})
+            Lb = ts["kolon_dibi_m"] + (kot[fl[0]] - kot[0])
+            sd = seg(f"dip_{k['ad']}", f"{k['ad']} kolon dibi", "kolon_dibi",
+                     sum(r["Q_W"] for r in kr), Lb, "kolon_dibi", k["ad"], kat_sirali[fl[0]]["ad"])
+            k_yol = {fl[0]: hat_yol + [sd]}
+            for a, b_ in zip(fl[:-1], fl[1:]):
+                yk = sum(r["Q_W"] for r in kr if kat_i[r["kat"]] >= b_)
+                si = seg(f"kol_{k['ad']}_{b_}", f"{k['ad']} kolon {kat_sirali[a]['ad']}→{kat_sirali[b_]['ad']}",
+                         "kolon", yk, kot[b_] - kot[a], "kolon_ara", k["ad"], kat_sirali[b_]["ad"])
+                k_yol[b_] = k_yol[a] + [si]
+            for r in kr:
+                sb = seg(f"bag_{r['etiket']}", f"{r['etiket']} radyatör bağlantısı", "bag", r["Q_W"],
+                         ts["radyator_bag_m"], "radyator", k["ad"], r["kat"])
+                r["baglanti_boru"] = segs[sb]["boru"]
+                yatay = k.get("kazandan_mesafe_m", 10) + ts["radyator_bag_m"] + ts["kazan_baglanti_m"]
+                dusey = ts["kolon_dibi_m"] + kot[kat_i[r["kat"]]] - kot[0]
+                yol[r["etiket"]] = {"segler": [s_kazan] + k_yol[kat_i[r["kat"]]] + [sb],
+                                    "uzaklik_m": yatay + dusey}
+
+    # parça listesi (ısıtıcıdan kazana), eşit yüklü ardışık parçalar birleştirilir
+    def parcalar(etiket):
+        sl = list(reversed(yol[etiket]["segler"]))
+        out = []
+        for sid in sl:
+            s = segs[sid]
+            if out and abs(out[-1]["Q_W"] - s["Q_W"]) < 0.5 and out[-1]["boru"] == s["boru"]:
+                out[-1]["segler"].append(sid)
+                out[-1]["L1_m"] += s["L1_m"]
+                continue
+            out.append({"segler": [sid], "Q_W": s["Q_W"], "L1_m": s["L1_m"], "boru": s["boru"],
+                        "bi": s["bi"], "R": s["R"], "v": s["v"], "Q_tablo": s["Q_tablo"], "Q_C": s.get("Q_C"),
+                        "set": s["set"], "ad": s["ad"]})
+        ozel = P.get("zeta_ozel", {})
+        for i, p in enumerate(out, 1):
+            p["no"] = i
+            p["L_m"] = round(2 * p["L1_m"], 2)                  # gidiş + dönüş
+            p["LR"] = round(p["L_m"] * p["R"], 1)
+            setler = []
+            for s_ in p["segler"]:
+                if segs[s_]["set"] not in setler:
+                    setler.append(segs[s_]["set"])
+            if "radyator" in setler:      # ders örneği: 1 nolu parça = radyatör + vanalar + T ayrılma + dirsek
+                setler = [x for x in setler if x != "kolon_ara"]
+            p["set"] = "+".join(setler)
+            if str(i) in ozel:
+                p["sum_zeta"], p["zeta_detay"] = BT.zeta(None, p["bi"], ozel[str(i)])
             else:
-                adet += 1
-        liste = []
-        for k in range(adet):
-            liste.append({"etiket": f"{r['no']}-R{k + 1}" if adet > 1 else f"{r['no']}-R",
-                          "tip": tip, "yukseklik_mm": int(yuk), "boy_mm": boy,
-                          "gereken_W": round(r["Q_W"] / adet), "kapasite_W": round(q_m * boy / 1000),
-                          "dT_lm": round(dT, 1), "duzeltme": round(f, 3)})
-        r["radyatorler"] = liste
-        secimler.extend(liste)
-    return secimler
+                p["sum_zeta"], p["zeta_detay"] = 0.0, []
+                for st_ in setler:
+                    z_, d_ = BT.zeta(st_, p["bi"])
+                    p["sum_zeta"] = round(p["sum_zeta"] + z_, 2)
+                    p["zeta_detay"] += d_
+            p["Z"] = round(p["sum_zeta"] * p["v"] ** 2 * 1000 / (2 * 9.81), 1)
+        return out
 
-
-def su_ozellik(t):
-    rho = 1000 - 0.0178 * abs(t - 4) ** 1.7
-    mu = 2.414e-5 * 10 ** (247.8 / (t + 273.15 - 140))
-    return rho, mu
-
-
-def boru_sec(Q_W, B, dT, rho, mu, cp=4186.0):
-    m = Q_W / (cp * dT)               # kg/s
-    Vd = m / rho                      # m³/s
-    eps = B["puruzluluk_mm"] / 1000
-    secilen = None
-    for b in B["seri"]:
-        d = b["ic_cap_mm"] / 1000
-        A = math.pi * d * d / 4
-        v = Vd / A
-        Re = rho * v * d / mu if v > 0 else 0
-        if Re < 1:
-            f = 0.0
-        elif Re < 2300:
-            f = 64 / Re
-        else:
-            f = 0.25 / math.log10(eps / (3.7 * d) + 5.74 / Re ** 0.9) ** 2
-        R = f / d * rho * v * v / 2
-        aday = {"boru": b["ad"], "DN": b["DN"], "d_mm": b["ic_cap_mm"], "v_m_s": round(v, 3),
-                "R_Pa_m": round(R, 1), "debi_kg_h": round(m * 3600, 1), "debi_m3_h": round(Vd * 3600, 3)}
-        secilen = aday
-        if R <= B["max_R_Pa_m"] and v <= B["max_hiz_m_s"]:
-            return aday
-    return secilen
-
-
-def boru_hesabi(mahaller, proje, kat_sirali, V):
-    B = {**V["boru"], **proje.get("boru", {})}
-    rej = proje["proje"]["su_rejimi_C"]
-    dT = rej["gidis"] - rej["donus"]
-    rho, mu = su_ozellik((rej["gidis"] + rej["donus"]) / 2)
-    kat_index = {k["ad"]: i for i, k in enumerate(kat_sirali)}
-    kolonlar = {k["ad"]: k for k in proje.get("kolonlar", [{"ad": "K1", "kazandan_mesafe_m": 10}])}
-    rads = []
-    for r in mahaller:
-        for rd in r.get("radyatorler", []):
-            rads.append({**rd, "kolon": r["kolon"], "kat": r["kat"], "Q": rd["gereken_W"]})
-    for rd in rads:
-        if rd["kolon"] not in kolonlar:
-            kolonlar[rd["kolon"]] = {"ad": rd["kolon"], "kazandan_mesafe_m": 10}
-
-    segs = []
-
-    def seg(ad, tur, Q, L, kolon=None, alt=None, ust=None):
-        b = boru_sec(Q, B, dT, rho, mu)
-        dp = b["R_Pa_m"] * L * 2 * (1 + B["yerel_kayip_orani"])   # gidiş + dönüş
-        s = {"ad": ad, "tur": tur, "kolon": kolon, "alt_kat": alt, "ust_kat": ust,
-             "Q_W": round(Q), "L_m": L, **b, "dP_Pa": round(dp)}
-        segs.append(s)
-        return s
-
-    toplam = sum(r["Q"] for r in rads)
-    s0 = seg("Kazan çıkışı / kollektör", "ana", toplam, 2.0)
-    yollar = {}
-    for kad, kol in kolonlar.items():
-        kr = [r for r in rads if r["kolon"] == kad]
-        if not kr:
-            continue
-        s1 = seg(f"{kad} ana hat", "ana", sum(r["Q"] for r in kr),
-                 float(kol.get("kazandan_mesafe_m", 10)), kad)
-        max_i = max(kat_index[r["kat"]] for r in kr)
-        min_i = min(kat_index[r["kat"]] for r in kr)
-        yol = [s0, s1]
-        kat_yol = {min_i: list(yol)}
-        for i in range(min_i, max_i):
-            yuk = sum(r["Q"] for r in kr if kat_index[r["kat"]] > i)
-            L = kat_sirali[i].get("yukseklik_m") or V["kat_yuksekligi_m"]
-            s = seg(f"{kad} kolon {kat_sirali[i]['ad']}→{kat_sirali[i + 1]['ad']}", "kolon",
-                    yuk, float(L), kad, kat_sirali[i]["ad"], kat_sirali[i + 1]["ad"])
-            yol = yol + [s]
-            kat_yol[i + 1] = list(yol)
-        for r in kr:
-            sb = seg(f"{r['etiket']} bağlantı", "bag", r["Q"], B["radyator_bag_boyu_m"], kad, r["kat"])
-            r["boru"] = sb["boru"]
-            yollar[r["etiket"]] = kat_yol[kat_index[r["kat"]]] + [sb]
-
+    kritik_et = max(yol, key=lambda e: (round(yol[e]["uzaklik_m"], 2), segs[yol[e]["segler"][-1]]["Q_W"]))
+    kritik = parcalar(kritik_et)
+    for i, p in enumerate(kritik, 1):
+        for sid in p["segler"]:
+            segs[sid]["kritik_parca"] = i
+    sLR = sum(p["LR"] for p in kritik)
+    sZ = sum(p["Z"] for p in kritik)
     devreler = []
-    for et, yol in yollar.items():
-        dp = sum(s["dP_Pa"] for s in yol) + (B["radyator_vana_kaybi_kPa"] + B["kazan_kaybi_kPa"]) * 1000
-        devreler.append({"radyator": et, "dP_Pa": round(dp), "yol": [s["ad"] for s in yol]})
-    devreler.sort(key=lambda d: -d["dP_Pa"])
-    kritik = devreler[0] if devreler else None
-    pompa = None
-    if kritik:
-        H = kritik["dP_Pa"] * 1.10 / (rho * 9.81)
-        pompa = {"debi_m3_h": round(toplam / (4186 * dT) / rho * 3600, 2),
-                 "basma_yuksekligi_mSS": round(H, 2), "emniyet": "10%"}
-    return segs, devreler, kritik, pompa, rads, {"rho": round(rho, 1), "dT": dT}
+    for e in yol:
+        ps = parcalar(e)
+        devreler.append({"radyator": e, "uzaklik_m": round(yol[e]["uzaklik_m"], 1),
+                         "H_mmSS": round(sum(p["LR"] + p["Z"] for p in ps), 1)})
+    devreler.sort(key=lambda d: -d["H_mmSS"])
+    return {"segmentler": list(segs.values()), "kritik_radyator": kritik_et, "kritik_parcalar": kritik,
+            "sum_LR": round(sLR, 1), "sum_Z": round(sZ, 1), "H_mmSS": round(sLR + sZ, 1),
+            "devreler": devreler, "R_secim": BT.R_sec,
+            "yuk_birimi": "W (doğrudan)" if BT.W_direkt else "kcal/h (W×0,86)", "kot": kot}
 
 
+# ------------------------------------------------------------------ ana
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("proje")
     ap.add_argument("-o", "--cikti", default="sonuc.json")
     a = ap.parse_args()
-    proje = yukle_json(a.proje)
-    V = birlestir(yukle_json(KOK / "veri" / "varsayilanlar.json"), proje.get("varsayilan_ez", {}))
-    K = yukle_json(proje.get("radyator_katalog") or KOK / "veri" / "radyator_katalog.json")
-    proje["proje"].setdefault("su_rejimi_C", V["su_rejimi_C"])
+    P = oku(a.proje)
+    T = oku(KOK / "veri" / "ts2164.json")
+    K = oku(P["proje"].get("radyator_katalog") or KOK / "veri" / "radyator_katalog.json")
+    B = oku(KOK / "veri" / "boru_tablosu.json")
+    pr = P["proje"]
 
-    mahaller, td, kat_sirali = isi_kaybi(proje, V)
-    radyator_sec(mahaller, proje, K)
-    segs, devreler, kritik, pompa, rads, su = boru_hesabi(mahaller, proje, kat_sirali, V)
+    mahaller, meta = isi_kaybi(P, T)
+    rads = radyator(mahaller, P, K)
+    kat_sirali = P["katlar"]
+    bor = boru(mahaller, rads, P, T, B, kat_sirali) if rads else None
+
+    Qh_isit = sum(r["isi_gucu_W"] for r in rads)
+    ZR = pr.get("kazan_ZR", T["kazan_ZR"]["soguk_hacim_yalitimli"])
+    QK = Qh_isit * (1 + ZR)
+    tg, tr = pr.get("rejim_C", [90, 70])
+    pm = T["pompa"]
+    pompa = None
+    if bor:
+        Vp = 3.6 * QK / (pm["c_kJ_kgK"] * pm["rho_kg_m3"] * (tg - tr))
+        art = pr.get("pompa_basinc_artirimi_mmSS", pm["basinc_artirimi_mmSS"])
+        Hp = bor["H_mmSS"] + art
+        pompa = {"Vp_m3_h": round(Vp, 2), "H_mmSS": bor["H_mmSS"], "artirim_mmSS": art,
+                 "Hp_mmSS": round(Hp), "Hp_mSS": round(Hp / 1000, 2), "Hp_kPa": round(Hp * 9.81 / 1000, 1)}
     for r in mahaller:
         r.pop("_m", None)
-    top = sum(r["Q_W"] for r in mahaller)
-    out = {"proje": proje["proje"], "dis_sicaklik_C": td,
-           "katlar": [k["ad"] for k in kat_sirali],
-           "kolonlar": proje.get("kolonlar", []),
-           "yapi_elemanlari": {**V["yapi_elemanlari"], **proje.get("yapi_elemanlari", {})},
-           "mahaller": mahaller, "radyatorler": rads, "boru_segmentleri": segs,
-           "devreler": devreler, "kritik_devre": kritik, "pompa": pompa, "su": su,
-           "ozet": {"toplam_W": round(top), "toplam_kW": round(top / 1000, 2),
-                    "toplam_kcal_h": round(top * W2KCAL),
-                    "kazan_onerisi_kW": round(top * 1.15 / 1000, 1),
-                    "radyator_sayisi": len(rads),
-                    "toplam_alan_m2": round(sum(r["alan_m2"] or 0 for r in mahaller), 1)},
-           "uyari": "Ön proje hesabıdır. Resmi proje için yetkili makine mühendisi kontrolü ve onayı gerekir."}
-    Path(a.cikti).write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    QT = sum(r["QT_W"] for r in mahaller)
+    out = {"proje": pr, "meta": meta, "katlar": kat_sirali, "kolonlar": P.get("kolonlar", []),
+           "mahaller": mahaller, "radyatorler": rads, "boru": bor, "pompa": pompa,
+           "kazan": {"Qh_isiticilar_W": Qh_isit, "ZR": ZR, "QK_W": round(QK), "QK_kcal_h": round(QK * W2KCAL)},
+           "ozet": {"QT_W": round(QT), "QT_kcal_h": round(QT * W2KCAL),
+                    "alan_m2": round(sum(r["alan_m2"] or 0 for r in mahaller), 1),
+                    "kat_toplamlari": {k["ad"]: round(sum(r["QT_W"] for r in mahaller if r["kat"] == k["ad"]))
+                                       for k in kat_sirali},
+                    "dilim_toplam": sum(r["dilim"] for r in rads), "radyator_grubu": len(rads)}}
+    Path(a.cikti).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    print(f"Dış sıcaklık {td} °C | Toplam ısı kaybı {top / 1000:.2f} kW ({top * W2KCAL:,.0f} kcal/h)")
-    print(f"{'No':8}{'Mahal':18}{'Kat':10}{'ti':>4}{'Q (W)':>9}{'W/m²':>7}  Radyatör")
+    print(f"Dış sıcaklık {meta['td']} °C{' R' if meta['ruzgarli'] else ''} | işletme {meta['isletme']} | "
+          f"a={meta['a']} H={meta['H']} | {len(mahaller)} mahal, {out['ozet']['alan_m2']} m²")
+    print(f"{'No':7}{'Mahal':18}{'ti':>4}{'q0':>8}{'Z':>6}{'Qh':>8}{'Qs':>7}{'QT':>8}  Radyatör")
     for r in mahaller:
-        rd = ", ".join(f"{x['tip']}-{x['yukseklik_mm']}-{x['boy_mm']}" for x in r["radyatorler"]) or "-"
-        print(f"{r['no']:8}{r['ad'][:17]:18}{r['kat'][:9]:10}{r['ti']:>4}{r['Q_W']:>9.0f}"
-              f"{(r['W_m2'] or 0):>7.0f}  {rd}")
-    if kritik:
-        print(f"Kritik devre: {kritik['radyator']}  ΔP={kritik['dP_Pa'] / 1000:.1f} kPa")
-        print(f"Pompa: {pompa['debi_m3_h']} m³/h, {pompa['basma_yuksekligi_mSS']} mSS")
+        rd = ", ".join(f"{x['tip']}×{x['dilim']}" for x in r["radyatorler"]) or "-"
+        print(f"{r['no']:7}{r['ad'][:17]:18}{r['ti']:>4}{r['q0_W']:>8.0f}{r['Z']:>6.2f}{r['Qh_W']:>8.0f}"
+              f"{r['Qs_W']:>7.0f}{r['QT_W']:>8.0f}  {rd}")
+    print(f"Toplam ısı kaybı {QT:,.0f} W | ısıtıcılar {Qh_isit:,.0f} W | kazan QK = {QK / 1000:.1f} kW")
+    if bor:
+        print(f"Kritik devre: {bor['kritik_radyator']} — ΣLR={bor['sum_LR']} + ΣZ={bor['sum_Z']} = {bor['H_mmSS']} mmSS")
+        print(f"Pompa: Vp={pompa['Vp_m3_h']} m³/h, Hp={pompa['Hp_mSS']} mSS")
     print(f"-> {a.cikti}")
 
 

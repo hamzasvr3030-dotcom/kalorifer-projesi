@@ -77,6 +77,7 @@ def main():
                     help="çizimde kuzeyin +Y'den saat yönünde açısı (derece)")
     ap.add_argument("--il", default="")
     ap.add_argument("--min-alan", type=float, default=1.5)
+    ap.add_argument("--pencere-h", type=float, default=1.5, help="pencere yüksekliği (m), çizimden okunamaz")
     ap.add_argument("--max-alan", type=float, default=400.0)
     ap.add_argument("--duvar-tol", type=float, default=0.6,
                     help="dış sınıra bu kadar (m) yakın kenar dış duvar sayılır")
@@ -148,6 +149,7 @@ def main():
 
     taslak_mahaller = []
     dis_kenarlar = []
+    poly_no = []
     sayac = {}
     for p in mahal_poly:
         gi = next(i for i, g in enumerate(gruplar) if g.contains(p.representative_point()))
@@ -174,9 +176,10 @@ def main():
             dx, dy = (x2 - x1) / L, (y2 - y1) / L
             nx, ny = (dy, -dx) if ccw else (-dy, dx)   # dışa bakan normal
             yon = yon_adi(nx, ny, a.kuzey_aci)
-            e = {"tip": "DD", "yon": yon, "en": round(L, 2), "boy": "kat"}
+            e = {"isaret": "DD", "yon": yon, "uzunluk_m": round(L, 2), "yukseklik_m": "kat"}
             elemanlar.append(e)
             dis_kenarlar.append((LineString([(x1, y1), (x2, y2)]), e, elemanlar))
+        poly_no.append((p, no, gi))
         taslak_mahaller.append({
             "no": no, "ad": ad, "kat": plan, "kolon": "K1",
             "alan_m2": round(p.area, 2), "elemanlar": elemanlar,
@@ -189,17 +192,36 @@ def main():
         kenar, duvar, liste = min(dis_kenarlar, key=lambda k: k[0].distance(w["nokta"]))
         if kenar.distance(w["nokta"]) <= a.duvar_tol:
             w["atandi"] = True
-            liste.insert(liste.index(duvar) + 1, {"tip": "P", "yon": duvar["yon"],
-                                                  "en": w["genislik"], "boy": "pencere"})
+            liste.insert(liste.index(duvar) + 1, {"isaret": "ÇCP", "yon": duvar["yon"],
+                                                  "uzunluk_m": w["genislik"], "yukseklik_m": a.pencere_h})
+
+    # aynı plandaki komşu mahaller ve ortak duvar uzunlukları (iç duvar ısı kaybı için)
+    mh = {m["no"]: m for m in taslak_mahaller}
+    for i, (p, no, gi) in enumerate(poly_no):
+        for q, no2, gj in poly_no[i + 1:]:
+            if gi != gj or p.distance(q) > a.duvar_tol:
+                continue
+            ortak = p.exterior.intersection(q.buffer(a.duvar_tol)).length
+            if ortak < 0.3:
+                continue
+            for x, y, nx in ((p, q, no2), (q, p, no)):
+                cx, cy = y.centroid.x - x.centroid.x, y.centroid.y - x.centroid.y
+                yon = yon_adi(cx, cy, a.kuzey_aci)
+                mh[no if x is p else no2].setdefault("komsular", []).append(
+                    {"no": nx, "uzunluk_m": round(ortak, 2), "yon": yon})
 
     proje = {
-        "proje": {"ad": Path(a.girdi).stem, "il": a.il, "dis_sicaklik_C": None,
-                  "su_rejimi_C": {"gidis": 80, "donus": 60},
-                  "otomatik_tavan_doseme": True},
+        "proje": {"ad": Path(a.girdi).stem, "adres": "", "ada": "", "parsel": "", "il": a.il,
+                  "bina_tipi": "konut", "yapi": "Betonarme", "rejim_C": [90, 70],
+                  "bina_durumu": {"konum": "serbest", "nizam": "ayrik"},
+                  "pencere_cercevesi": "ahsap_plastik_sizdirmaz",
+                  "otomatik_tavan_doseme": True, "otomatik_ic_duvar": True,
+                  "radyator_tip": "144/500", "R_secim": 5.0, "kazan_ZR": 0.10},
         "yapi_elemanlari": {},
-        "katlar": [{"ad": f"Plan {i + 1}", "kot_m": None, "yukseklik_m": 2.9}
+        "katlar": [{"ad": f"Plan {i + 1}", "kot_m": None, "yukseklik_m": 3.0}
                    for i in range(len(gruplar))],
-        "kolonlar": [{"ad": "K1", "kazandan_mesafe_m": 10}],
+        "kolonlar": [{"ad": "K1", "kazandan_mesafe_m": 10, "ana_hat": "A"}],
+        "tesisat": {"kazan_baglanti_m": 2.0, "kolon_dibi_m": 3.0, "radyator_bag_m": 1.0},
         "mahaller": taslak_mahaller,
         "_okuma_bilgisi": {
             "olcek": s, "olcek_kaynak": olcek_kaynak,
@@ -212,10 +234,10 @@ def main():
     Path(a.cikti).write_text(json.dumps(proje, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(proje["_okuma_bilgisi"], ensure_ascii=False, indent=2))
     for m in taslak_mahaller:
-        dd = sum(e["en"] for e in m["elemanlar"] if e["tip"] == "DD")
-        np_ = sum(1 for e in m["elemanlar"] if e["tip"] == "P")
+        dd = sum(e["uzunluk_m"] for e in m["elemanlar"] if e["isaret"] == "DD")
+        np_ = sum(1 for e in m["elemanlar"] if e["isaret"] == "ÇCP")
         print(f"{m['no']:8} {m['kat']:7} {m['ad'][:20]:20} {m['alan_m2']:7.2f} m²  "
-              f"dış duvar {dd:5.2f} m  pencere {np_}")
+              f"dış duvar {dd:5.2f} m  pencere {np_}  komşu {len(m.get('komsular', []))}")
     print(f"-> {a.cikti}")
 
 

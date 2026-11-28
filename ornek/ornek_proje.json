@@ -1,0 +1,3686 @@
+{
+ "proje": {
+  "ad": "Örnek Apartman (5 kat, 2040 m²)",
+  "adres": "Lise Cad. 2. Sokak, Diyarbakır",
+  "ada": "001",
+  "parsel": "305",
+  "il": "Diyarbakır",
+  "bina_tipi": "konut",
+  "yapi": "Betonarme",
+  "rejim_C": [
+   90,
+   70
+  ],
+  "bina_durumu": {
+   "konum": "serbest",
+   "nizam": "ayrik"
+  },
+  "pencere_cercevesi": "ahsap_plastik_sizdirmaz",
+  "otomatik_tavan_doseme": true,
+  "otomatik_ic_duvar": true,
+  "radyator_tip": "144/500",
+  "R_secim": 5.0,
+  "kazan_ZR": 0.1
+ },
+ "yapi_elemanlari": {},
+ "katlar": [
+  {
+   "ad": "Zemin Kat",
+   "kod": "Z",
+   "yukseklik_m": 3.0
+  },
+  {
+   "ad": "1. Kat",
+   "kod": "1",
+   "yukseklik_m": 3.0
+  },
+  {
+   "ad": "2. Kat",
+   "kod": "2",
+   "yukseklik_m": 3.0
+  },
+  {
+   "ad": "3. Kat",
+   "kod": "3",
+   "yukseklik_m": 3.0
+  },
+  {
+   "ad": "4. Kat",
+   "kod": "4",
+   "yukseklik_m": 3.0
+  }
+ ],
+ "kolonlar": [
+  {
+   "ad": "K1",
+   "kazandan_mesafe_m": 5,
+   "ana_hat": "A"
+  },
+  {
+   "ad": "K2",
+   "kazandan_mesafe_m": 11,
+   "ana_hat": "A"
+  },
+  {
+   "ad": "K3",
+   "kazandan_mesafe_m": 16,
+   "ana_hat": "A"
+  },
+  {
+   "ad": "K4",
+   "kazandan_mesafe_m": 22,
+   "ana_hat": "A"
+  }
+ ],
+ "tesisat": {
+  "kazan_baglanti_m": 2.0,
+  "kolon_dibi_m": 3.0,
+  "radyator_bag_m": 1.0
+ },
+ "mahaller": [
+  {
+   "no": "Z01",
+   "ad": "SALON",
+   "kat": "Zemin Kat",
+   "kolon": "K1",
+   "alan_m2": 36.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "B",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "B",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    3.0,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "Z03",
+     "uzunluk_m": 7.2,
+     "yon": "D"
+    },
+    {
+     "no": "Z05",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    },
+    {
+     "no": "Z07",
+     "uzunluk_m": 3.2,
+     "yon": "KD"
+    }
+   ]
+  },
+  {
+   "no": "Z02",
+   "ad": "SALON",
+   "kat": "Zemin Kat",
+   "kolon": "K4",
+   "alan_m2": 36.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "D",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "D",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    21.0,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "Z04",
+     "uzunluk_m": 7.2,
+     "yon": "B"
+    },
+    {
+     "no": "Z06",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    },
+    {
+     "no": "Z08",
+     "uzunluk_m": 3.2,
+     "yon": "KB"
+    }
+   ]
+  },
+  {
+   "no": "Z03",
+   "ad": "YATAK ODASI",
+   "kat": "Zemin Kat",
+   "kolon": "K2",
+   "alan_m2": 27.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 4.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    8.25,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "Z01",
+     "uzunluk_m": 7.2,
+     "yon": "B"
+    },
+    {
+     "no": "Z07",
+     "uzunluk_m": 2.2,
+     "yon": "KB"
+    },
+    {
+     "no": "Z09",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "Z15",
+     "uzunluk_m": 7.2,
+     "yon": "KD"
+    }
+   ]
+  },
+  {
+   "no": "Z04",
+   "ad": "YATAK ODASI",
+   "kat": "Zemin Kat",
+   "kolon": "K3",
+   "alan_m2": 27.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 4.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    15.75,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "Z02",
+     "uzunluk_m": 7.2,
+     "yon": "D"
+    },
+    {
+     "no": "Z08",
+     "uzunluk_m": 2.2,
+     "yon": "KD"
+    },
+    {
+     "no": "Z10",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "Z15",
+     "uzunluk_m": 7.2,
+     "yon": "KB"
+    }
+   ]
+  },
+  {
+   "no": "Z05",
+   "ad": "MUTFAK",
+   "kat": "Zemin Kat",
+   "kolon": "K1",
+   "alan_m2": 16.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "B",
+     "uzunluk_m": 4.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "B",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    2.0,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "Z01",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "Z07",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "Z11",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "Z06",
+   "ad": "MUTFAK",
+   "kat": "Zemin Kat",
+   "kolon": "K4",
+   "alan_m2": 16.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "D",
+     "uzunluk_m": 4.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "D",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    22.0,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "Z02",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "Z08",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "Z12",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "Z07",
+   "ad": "HOL",
+   "kat": "Zemin Kat",
+   "kolon": "K2",
+   "alan_m2": 12.0,
+   "elemanlar": [],
+   "_merkez": [
+    5.5,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "Z01",
+     "uzunluk_m": 3.2,
+     "yon": "GB"
+    },
+    {
+     "no": "Z03",
+     "uzunluk_m": 2.2,
+     "yon": "GD"
+    },
+    {
+     "no": "Z05",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "Z09",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "Z11",
+     "uzunluk_m": 2.2,
+     "yon": "KB"
+    },
+    {
+     "no": "Z13",
+     "uzunluk_m": 3.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "Z08",
+   "ad": "HOL",
+   "kat": "Zemin Kat",
+   "kolon": "K3",
+   "alan_m2": 12.0,
+   "elemanlar": [],
+   "_merkez": [
+    18.5,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "Z02",
+     "uzunluk_m": 3.2,
+     "yon": "GD"
+    },
+    {
+     "no": "Z04",
+     "uzunluk_m": 2.2,
+     "yon": "GB"
+    },
+    {
+     "no": "Z06",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "Z10",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "Z12",
+     "uzunluk_m": 2.2,
+     "yon": "KD"
+    },
+    {
+     "no": "Z14",
+     "uzunluk_m": 3.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "Z09",
+   "ad": "BANYO",
+   "kat": "Zemin Kat",
+   "kolon": "K2",
+   "alan_m2": 14.0,
+   "elemanlar": [],
+   "_merkez": [
+    8.75,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "Z03",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "Z07",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "Z13",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "Z15",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    }
+   ]
+  },
+  {
+   "no": "Z10",
+   "ad": "BANYO",
+   "kat": "Zemin Kat",
+   "kolon": "K3",
+   "alan_m2": 14.0,
+   "elemanlar": [],
+   "_merkez": [
+    15.25,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "Z04",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "Z08",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "Z14",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "Z15",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    }
+   ]
+  },
+  {
+   "no": "Z11",
+   "ad": "ÇOCUK ODASI",
+   "kat": "Zemin Kat",
+   "kolon": "K1",
+   "alan_m2": 35.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "B",
+     "uzunluk_m": 7.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "B",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    2.5,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "Z05",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "Z07",
+     "uzunluk_m": 2.2,
+     "yon": "GD"
+    },
+    {
+     "no": "Z13",
+     "uzunluk_m": 8.2,
+     "yon": "D"
+    }
+   ]
+  },
+  {
+   "no": "Z12",
+   "ad": "ÇOCUK ODASI",
+   "kat": "Zemin Kat",
+   "kolon": "K4",
+   "alan_m2": 35.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "D",
+     "uzunluk_m": 7.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "D",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    21.5,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "Z06",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "Z08",
+     "uzunluk_m": 2.2,
+     "yon": "GB"
+    },
+    {
+     "no": "Z14",
+     "uzunluk_m": 8.2,
+     "yon": "B"
+    }
+   ]
+  },
+  {
+   "no": "Z13",
+   "ad": "YATAK ODASI 2",
+   "kat": "Zemin Kat",
+   "kolon": "K2",
+   "alan_m2": 38.5,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    7.75,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "Z07",
+     "uzunluk_m": 3.2,
+     "yon": "G"
+    },
+    {
+     "no": "Z09",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "Z11",
+     "uzunluk_m": 8.2,
+     "yon": "B"
+    },
+    {
+     "no": "Z15",
+     "uzunluk_m": 8.2,
+     "yon": "GD"
+    }
+   ]
+  },
+  {
+   "no": "Z14",
+   "ad": "YATAK ODASI 2",
+   "kat": "Zemin Kat",
+   "kolon": "K3",
+   "alan_m2": 38.5,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    16.25,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "Z08",
+     "uzunluk_m": 3.2,
+     "yon": "G"
+    },
+    {
+     "no": "Z10",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "Z12",
+     "uzunluk_m": 8.2,
+     "yon": "D"
+    },
+    {
+     "no": "Z15",
+     "uzunluk_m": 8.2,
+     "yon": "GB"
+    }
+   ]
+  },
+  {
+   "no": "Z15",
+   "ad": "MERDİVEN",
+   "kat": "Zemin Kat",
+   "alan_m2": 51.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 3.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 3.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    12.0,
+    8.5
+   ],
+   "komsular": [
+    {
+     "no": "Z03",
+     "uzunluk_m": 7.2,
+     "yon": "GB"
+    },
+    {
+     "no": "Z04",
+     "uzunluk_m": 7.2,
+     "yon": "GD"
+    },
+    {
+     "no": "Z09",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "Z10",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "Z13",
+     "uzunluk_m": 8.2,
+     "yon": "KB"
+    },
+    {
+     "no": "Z14",
+     "uzunluk_m": 8.2,
+     "yon": "KD"
+    }
+   ],
+   "isitilmiyor": true
+  },
+  {
+   "no": "101",
+   "ad": "SALON",
+   "kat": "1. Kat",
+   "kolon": "K1",
+   "alan_m2": 36.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "B",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "B",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    43.0,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "103",
+     "uzunluk_m": 7.2,
+     "yon": "D"
+    },
+    {
+     "no": "105",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    },
+    {
+     "no": "107",
+     "uzunluk_m": 3.2,
+     "yon": "KD"
+    }
+   ]
+  },
+  {
+   "no": "102",
+   "ad": "SALON",
+   "kat": "1. Kat",
+   "kolon": "K4",
+   "alan_m2": 36.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "D",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "D",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    61.0,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "104",
+     "uzunluk_m": 7.2,
+     "yon": "B"
+    },
+    {
+     "no": "106",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    },
+    {
+     "no": "108",
+     "uzunluk_m": 3.2,
+     "yon": "KB"
+    }
+   ]
+  },
+  {
+   "no": "103",
+   "ad": "YATAK ODASI",
+   "kat": "1. Kat",
+   "kolon": "K2",
+   "alan_m2": 27.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 4.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    48.25,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "101",
+     "uzunluk_m": 7.2,
+     "yon": "B"
+    },
+    {
+     "no": "107",
+     "uzunluk_m": 2.2,
+     "yon": "KB"
+    },
+    {
+     "no": "109",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "115",
+     "uzunluk_m": 7.2,
+     "yon": "KD"
+    }
+   ]
+  },
+  {
+   "no": "104",
+   "ad": "YATAK ODASI",
+   "kat": "1. Kat",
+   "kolon": "K3",
+   "alan_m2": 27.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 4.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    55.75,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "102",
+     "uzunluk_m": 7.2,
+     "yon": "D"
+    },
+    {
+     "no": "108",
+     "uzunluk_m": 2.2,
+     "yon": "KD"
+    },
+    {
+     "no": "110",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "115",
+     "uzunluk_m": 7.2,
+     "yon": "KB"
+    }
+   ]
+  },
+  {
+   "no": "105",
+   "ad": "MUTFAK",
+   "kat": "1. Kat",
+   "kolon": "K1",
+   "alan_m2": 16.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "B",
+     "uzunluk_m": 4.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "B",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    42.0,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "101",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "107",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "111",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "106",
+   "ad": "MUTFAK",
+   "kat": "1. Kat",
+   "kolon": "K4",
+   "alan_m2": 16.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "D",
+     "uzunluk_m": 4.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "D",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    62.0,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "102",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "108",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "112",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "107",
+   "ad": "HOL",
+   "kat": "1. Kat",
+   "kolon": "K2",
+   "alan_m2": 12.0,
+   "elemanlar": [],
+   "_merkez": [
+    45.5,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "101",
+     "uzunluk_m": 3.2,
+     "yon": "GB"
+    },
+    {
+     "no": "103",
+     "uzunluk_m": 2.2,
+     "yon": "GD"
+    },
+    {
+     "no": "105",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "109",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "111",
+     "uzunluk_m": 2.2,
+     "yon": "KB"
+    },
+    {
+     "no": "113",
+     "uzunluk_m": 3.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "108",
+   "ad": "HOL",
+   "kat": "1. Kat",
+   "kolon": "K3",
+   "alan_m2": 12.0,
+   "elemanlar": [],
+   "_merkez": [
+    58.5,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "102",
+     "uzunluk_m": 3.2,
+     "yon": "GD"
+    },
+    {
+     "no": "104",
+     "uzunluk_m": 2.2,
+     "yon": "GB"
+    },
+    {
+     "no": "106",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "110",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "112",
+     "uzunluk_m": 2.2,
+     "yon": "KD"
+    },
+    {
+     "no": "114",
+     "uzunluk_m": 3.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "109",
+   "ad": "BANYO",
+   "kat": "1. Kat",
+   "kolon": "K2",
+   "alan_m2": 14.0,
+   "elemanlar": [],
+   "_merkez": [
+    48.75,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "103",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "107",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "113",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "115",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    }
+   ]
+  },
+  {
+   "no": "110",
+   "ad": "BANYO",
+   "kat": "1. Kat",
+   "kolon": "K3",
+   "alan_m2": 14.0,
+   "elemanlar": [],
+   "_merkez": [
+    55.25,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "104",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "108",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "114",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "115",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    }
+   ]
+  },
+  {
+   "no": "111",
+   "ad": "ÇOCUK ODASI",
+   "kat": "1. Kat",
+   "kolon": "K1",
+   "alan_m2": 35.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "B",
+     "uzunluk_m": 7.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "B",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    42.5,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "105",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "107",
+     "uzunluk_m": 2.2,
+     "yon": "GD"
+    },
+    {
+     "no": "113",
+     "uzunluk_m": 8.2,
+     "yon": "D"
+    }
+   ]
+  },
+  {
+   "no": "112",
+   "ad": "ÇOCUK ODASI",
+   "kat": "1. Kat",
+   "kolon": "K4",
+   "alan_m2": 35.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "D",
+     "uzunluk_m": 7.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "D",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    61.5,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "106",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "108",
+     "uzunluk_m": 2.2,
+     "yon": "GB"
+    },
+    {
+     "no": "114",
+     "uzunluk_m": 8.2,
+     "yon": "B"
+    }
+   ]
+  },
+  {
+   "no": "113",
+   "ad": "YATAK ODASI 2",
+   "kat": "1. Kat",
+   "kolon": "K2",
+   "alan_m2": 38.5,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    47.75,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "107",
+     "uzunluk_m": 3.2,
+     "yon": "G"
+    },
+    {
+     "no": "109",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "111",
+     "uzunluk_m": 8.2,
+     "yon": "B"
+    },
+    {
+     "no": "115",
+     "uzunluk_m": 8.2,
+     "yon": "GD"
+    }
+   ]
+  },
+  {
+   "no": "114",
+   "ad": "YATAK ODASI 2",
+   "kat": "1. Kat",
+   "kolon": "K3",
+   "alan_m2": 38.5,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    56.25,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "108",
+     "uzunluk_m": 3.2,
+     "yon": "G"
+    },
+    {
+     "no": "110",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "112",
+     "uzunluk_m": 8.2,
+     "yon": "D"
+    },
+    {
+     "no": "115",
+     "uzunluk_m": 8.2,
+     "yon": "GB"
+    }
+   ]
+  },
+  {
+   "no": "115",
+   "ad": "MERDİVEN",
+   "kat": "1. Kat",
+   "alan_m2": 51.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 3.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 3.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    52.0,
+    8.5
+   ],
+   "komsular": [
+    {
+     "no": "103",
+     "uzunluk_m": 7.2,
+     "yon": "GB"
+    },
+    {
+     "no": "104",
+     "uzunluk_m": 7.2,
+     "yon": "GD"
+    },
+    {
+     "no": "109",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "110",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "113",
+     "uzunluk_m": 8.2,
+     "yon": "KB"
+    },
+    {
+     "no": "114",
+     "uzunluk_m": 8.2,
+     "yon": "KD"
+    }
+   ],
+   "isitilmiyor": true
+  },
+  {
+   "no": "201",
+   "ad": "SALON",
+   "kat": "2. Kat",
+   "kolon": "K1",
+   "alan_m2": 36.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "B",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "B",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    83.0,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "203",
+     "uzunluk_m": 7.2,
+     "yon": "D"
+    },
+    {
+     "no": "205",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    },
+    {
+     "no": "207",
+     "uzunluk_m": 3.2,
+     "yon": "KD"
+    }
+   ]
+  },
+  {
+   "no": "202",
+   "ad": "SALON",
+   "kat": "2. Kat",
+   "kolon": "K4",
+   "alan_m2": 36.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "D",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "D",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    101.0,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "204",
+     "uzunluk_m": 7.2,
+     "yon": "B"
+    },
+    {
+     "no": "206",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    },
+    {
+     "no": "208",
+     "uzunluk_m": 3.2,
+     "yon": "KB"
+    }
+   ]
+  },
+  {
+   "no": "203",
+   "ad": "YATAK ODASI",
+   "kat": "2. Kat",
+   "kolon": "K2",
+   "alan_m2": 27.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 4.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    88.25,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "201",
+     "uzunluk_m": 7.2,
+     "yon": "B"
+    },
+    {
+     "no": "207",
+     "uzunluk_m": 2.2,
+     "yon": "KB"
+    },
+    {
+     "no": "209",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "215",
+     "uzunluk_m": 7.2,
+     "yon": "KD"
+    }
+   ]
+  },
+  {
+   "no": "204",
+   "ad": "YATAK ODASI",
+   "kat": "2. Kat",
+   "kolon": "K3",
+   "alan_m2": 27.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 4.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    95.75,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "202",
+     "uzunluk_m": 7.2,
+     "yon": "D"
+    },
+    {
+     "no": "208",
+     "uzunluk_m": 2.2,
+     "yon": "KD"
+    },
+    {
+     "no": "210",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "215",
+     "uzunluk_m": 7.2,
+     "yon": "KB"
+    }
+   ]
+  },
+  {
+   "no": "205",
+   "ad": "MUTFAK",
+   "kat": "2. Kat",
+   "kolon": "K1",
+   "alan_m2": 16.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "B",
+     "uzunluk_m": 4.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "B",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    82.0,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "201",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "207",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "211",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "206",
+   "ad": "MUTFAK",
+   "kat": "2. Kat",
+   "kolon": "K4",
+   "alan_m2": 16.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "D",
+     "uzunluk_m": 4.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "D",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    102.0,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "202",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "208",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "212",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "207",
+   "ad": "HOL",
+   "kat": "2. Kat",
+   "kolon": "K2",
+   "alan_m2": 12.0,
+   "elemanlar": [],
+   "_merkez": [
+    85.5,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "201",
+     "uzunluk_m": 3.2,
+     "yon": "GB"
+    },
+    {
+     "no": "203",
+     "uzunluk_m": 2.2,
+     "yon": "GD"
+    },
+    {
+     "no": "205",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "209",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "211",
+     "uzunluk_m": 2.2,
+     "yon": "KB"
+    },
+    {
+     "no": "213",
+     "uzunluk_m": 3.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "208",
+   "ad": "HOL",
+   "kat": "2. Kat",
+   "kolon": "K3",
+   "alan_m2": 12.0,
+   "elemanlar": [],
+   "_merkez": [
+    98.5,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "202",
+     "uzunluk_m": 3.2,
+     "yon": "GD"
+    },
+    {
+     "no": "204",
+     "uzunluk_m": 2.2,
+     "yon": "GB"
+    },
+    {
+     "no": "206",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "210",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "212",
+     "uzunluk_m": 2.2,
+     "yon": "KD"
+    },
+    {
+     "no": "214",
+     "uzunluk_m": 3.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "209",
+   "ad": "BANYO",
+   "kat": "2. Kat",
+   "kolon": "K2",
+   "alan_m2": 14.0,
+   "elemanlar": [],
+   "_merkez": [
+    88.75,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "203",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "207",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "213",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "215",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    }
+   ]
+  },
+  {
+   "no": "210",
+   "ad": "BANYO",
+   "kat": "2. Kat",
+   "kolon": "K3",
+   "alan_m2": 14.0,
+   "elemanlar": [],
+   "_merkez": [
+    95.25,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "204",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "208",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "214",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "215",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    }
+   ]
+  },
+  {
+   "no": "211",
+   "ad": "ÇOCUK ODASI",
+   "kat": "2. Kat",
+   "kolon": "K1",
+   "alan_m2": 35.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "B",
+     "uzunluk_m": 7.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "B",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    82.5,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "205",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "207",
+     "uzunluk_m": 2.2,
+     "yon": "GD"
+    },
+    {
+     "no": "213",
+     "uzunluk_m": 8.2,
+     "yon": "D"
+    }
+   ]
+  },
+  {
+   "no": "212",
+   "ad": "ÇOCUK ODASI",
+   "kat": "2. Kat",
+   "kolon": "K4",
+   "alan_m2": 35.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "D",
+     "uzunluk_m": 7.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "D",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    101.5,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "206",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "208",
+     "uzunluk_m": 2.2,
+     "yon": "GB"
+    },
+    {
+     "no": "214",
+     "uzunluk_m": 8.2,
+     "yon": "B"
+    }
+   ]
+  },
+  {
+   "no": "213",
+   "ad": "YATAK ODASI 2",
+   "kat": "2. Kat",
+   "kolon": "K2",
+   "alan_m2": 38.5,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    87.75,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "207",
+     "uzunluk_m": 3.2,
+     "yon": "G"
+    },
+    {
+     "no": "209",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "211",
+     "uzunluk_m": 8.2,
+     "yon": "B"
+    },
+    {
+     "no": "215",
+     "uzunluk_m": 8.2,
+     "yon": "GD"
+    }
+   ]
+  },
+  {
+   "no": "214",
+   "ad": "YATAK ODASI 2",
+   "kat": "2. Kat",
+   "kolon": "K3",
+   "alan_m2": 38.5,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    96.25,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "208",
+     "uzunluk_m": 3.2,
+     "yon": "G"
+    },
+    {
+     "no": "210",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "212",
+     "uzunluk_m": 8.2,
+     "yon": "D"
+    },
+    {
+     "no": "215",
+     "uzunluk_m": 8.2,
+     "yon": "GB"
+    }
+   ]
+  },
+  {
+   "no": "215",
+   "ad": "MERDİVEN",
+   "kat": "2. Kat",
+   "alan_m2": 51.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 3.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 3.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    92.0,
+    8.5
+   ],
+   "komsular": [
+    {
+     "no": "203",
+     "uzunluk_m": 7.2,
+     "yon": "GB"
+    },
+    {
+     "no": "204",
+     "uzunluk_m": 7.2,
+     "yon": "GD"
+    },
+    {
+     "no": "209",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "210",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "213",
+     "uzunluk_m": 8.2,
+     "yon": "KB"
+    },
+    {
+     "no": "214",
+     "uzunluk_m": 8.2,
+     "yon": "KD"
+    }
+   ],
+   "isitilmiyor": true
+  },
+  {
+   "no": "301",
+   "ad": "SALON",
+   "kat": "3. Kat",
+   "kolon": "K1",
+   "alan_m2": 36.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "B",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "B",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    123.0,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "303",
+     "uzunluk_m": 7.2,
+     "yon": "D"
+    },
+    {
+     "no": "305",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    },
+    {
+     "no": "307",
+     "uzunluk_m": 3.2,
+     "yon": "KD"
+    }
+   ]
+  },
+  {
+   "no": "302",
+   "ad": "SALON",
+   "kat": "3. Kat",
+   "kolon": "K4",
+   "alan_m2": 36.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "D",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "D",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    141.0,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "304",
+     "uzunluk_m": 7.2,
+     "yon": "B"
+    },
+    {
+     "no": "306",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    },
+    {
+     "no": "308",
+     "uzunluk_m": 3.2,
+     "yon": "KB"
+    }
+   ]
+  },
+  {
+   "no": "303",
+   "ad": "YATAK ODASI",
+   "kat": "3. Kat",
+   "kolon": "K2",
+   "alan_m2": 27.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 4.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    128.25,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "301",
+     "uzunluk_m": 7.2,
+     "yon": "B"
+    },
+    {
+     "no": "307",
+     "uzunluk_m": 2.2,
+     "yon": "KB"
+    },
+    {
+     "no": "309",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "315",
+     "uzunluk_m": 7.2,
+     "yon": "KD"
+    }
+   ]
+  },
+  {
+   "no": "304",
+   "ad": "YATAK ODASI",
+   "kat": "3. Kat",
+   "kolon": "K3",
+   "alan_m2": 27.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 4.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    135.75,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "302",
+     "uzunluk_m": 7.2,
+     "yon": "D"
+    },
+    {
+     "no": "308",
+     "uzunluk_m": 2.2,
+     "yon": "KD"
+    },
+    {
+     "no": "310",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "315",
+     "uzunluk_m": 7.2,
+     "yon": "KB"
+    }
+   ]
+  },
+  {
+   "no": "305",
+   "ad": "MUTFAK",
+   "kat": "3. Kat",
+   "kolon": "K1",
+   "alan_m2": 16.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "B",
+     "uzunluk_m": 4.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "B",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    122.0,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "301",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "307",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "311",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "306",
+   "ad": "MUTFAK",
+   "kat": "3. Kat",
+   "kolon": "K4",
+   "alan_m2": 16.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "D",
+     "uzunluk_m": 4.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "D",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    142.0,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "302",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "308",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "312",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "307",
+   "ad": "HOL",
+   "kat": "3. Kat",
+   "kolon": "K2",
+   "alan_m2": 12.0,
+   "elemanlar": [],
+   "_merkez": [
+    125.5,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "301",
+     "uzunluk_m": 3.2,
+     "yon": "GB"
+    },
+    {
+     "no": "303",
+     "uzunluk_m": 2.2,
+     "yon": "GD"
+    },
+    {
+     "no": "305",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "309",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "311",
+     "uzunluk_m": 2.2,
+     "yon": "KB"
+    },
+    {
+     "no": "313",
+     "uzunluk_m": 3.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "308",
+   "ad": "HOL",
+   "kat": "3. Kat",
+   "kolon": "K3",
+   "alan_m2": 12.0,
+   "elemanlar": [],
+   "_merkez": [
+    138.5,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "302",
+     "uzunluk_m": 3.2,
+     "yon": "GD"
+    },
+    {
+     "no": "304",
+     "uzunluk_m": 2.2,
+     "yon": "GB"
+    },
+    {
+     "no": "306",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "310",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "312",
+     "uzunluk_m": 2.2,
+     "yon": "KD"
+    },
+    {
+     "no": "314",
+     "uzunluk_m": 3.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "309",
+   "ad": "BANYO",
+   "kat": "3. Kat",
+   "kolon": "K2",
+   "alan_m2": 14.0,
+   "elemanlar": [],
+   "_merkez": [
+    128.75,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "303",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "307",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "313",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "315",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    }
+   ]
+  },
+  {
+   "no": "310",
+   "ad": "BANYO",
+   "kat": "3. Kat",
+   "kolon": "K3",
+   "alan_m2": 14.0,
+   "elemanlar": [],
+   "_merkez": [
+    135.25,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "304",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "308",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "314",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "315",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    }
+   ]
+  },
+  {
+   "no": "311",
+   "ad": "ÇOCUK ODASI",
+   "kat": "3. Kat",
+   "kolon": "K1",
+   "alan_m2": 35.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "B",
+     "uzunluk_m": 7.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "B",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    122.5,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "305",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "307",
+     "uzunluk_m": 2.2,
+     "yon": "GD"
+    },
+    {
+     "no": "313",
+     "uzunluk_m": 8.2,
+     "yon": "D"
+    }
+   ]
+  },
+  {
+   "no": "312",
+   "ad": "ÇOCUK ODASI",
+   "kat": "3. Kat",
+   "kolon": "K4",
+   "alan_m2": 35.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "D",
+     "uzunluk_m": 7.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "D",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    141.5,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "306",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "308",
+     "uzunluk_m": 2.2,
+     "yon": "GB"
+    },
+    {
+     "no": "314",
+     "uzunluk_m": 8.2,
+     "yon": "B"
+    }
+   ]
+  },
+  {
+   "no": "313",
+   "ad": "YATAK ODASI 2",
+   "kat": "3. Kat",
+   "kolon": "K2",
+   "alan_m2": 38.5,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    127.75,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "307",
+     "uzunluk_m": 3.2,
+     "yon": "G"
+    },
+    {
+     "no": "309",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "311",
+     "uzunluk_m": 8.2,
+     "yon": "B"
+    },
+    {
+     "no": "315",
+     "uzunluk_m": 8.2,
+     "yon": "GD"
+    }
+   ]
+  },
+  {
+   "no": "314",
+   "ad": "YATAK ODASI 2",
+   "kat": "3. Kat",
+   "kolon": "K3",
+   "alan_m2": 38.5,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    136.25,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "308",
+     "uzunluk_m": 3.2,
+     "yon": "G"
+    },
+    {
+     "no": "310",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "312",
+     "uzunluk_m": 8.2,
+     "yon": "D"
+    },
+    {
+     "no": "315",
+     "uzunluk_m": 8.2,
+     "yon": "GB"
+    }
+   ]
+  },
+  {
+   "no": "315",
+   "ad": "MERDİVEN",
+   "kat": "3. Kat",
+   "alan_m2": 51.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 3.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 3.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    132.0,
+    8.5
+   ],
+   "komsular": [
+    {
+     "no": "303",
+     "uzunluk_m": 7.2,
+     "yon": "GB"
+    },
+    {
+     "no": "304",
+     "uzunluk_m": 7.2,
+     "yon": "GD"
+    },
+    {
+     "no": "309",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "310",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "313",
+     "uzunluk_m": 8.2,
+     "yon": "KB"
+    },
+    {
+     "no": "314",
+     "uzunluk_m": 8.2,
+     "yon": "KD"
+    }
+   ],
+   "isitilmiyor": true
+  },
+  {
+   "no": "401",
+   "ad": "SALON",
+   "kat": "4. Kat",
+   "kolon": "K1",
+   "alan_m2": 36.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "B",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "B",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    163.0,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "403",
+     "uzunluk_m": 7.2,
+     "yon": "D"
+    },
+    {
+     "no": "405",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    },
+    {
+     "no": "407",
+     "uzunluk_m": 3.2,
+     "yon": "KD"
+    }
+   ]
+  },
+  {
+   "no": "402",
+   "ad": "SALON",
+   "kat": "4. Kat",
+   "kolon": "K4",
+   "alan_m2": 36.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "D",
+     "uzunluk_m": 6.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "D",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    181.0,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "404",
+     "uzunluk_m": 7.2,
+     "yon": "B"
+    },
+    {
+     "no": "406",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    },
+    {
+     "no": "408",
+     "uzunluk_m": 3.2,
+     "yon": "KB"
+    }
+   ]
+  },
+  {
+   "no": "403",
+   "ad": "YATAK ODASI",
+   "kat": "4. Kat",
+   "kolon": "K2",
+   "alan_m2": 27.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 4.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    168.25,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "401",
+     "uzunluk_m": 7.2,
+     "yon": "B"
+    },
+    {
+     "no": "407",
+     "uzunluk_m": 2.2,
+     "yon": "KB"
+    },
+    {
+     "no": "409",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "415",
+     "uzunluk_m": 7.2,
+     "yon": "KD"
+    }
+   ]
+  },
+  {
+   "no": "404",
+   "ad": "YATAK ODASI",
+   "kat": "4. Kat",
+   "kolon": "K3",
+   "alan_m2": 27.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 4.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "G",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    175.75,
+    3.0
+   ],
+   "komsular": [
+    {
+     "no": "402",
+     "uzunluk_m": 7.2,
+     "yon": "D"
+    },
+    {
+     "no": "408",
+     "uzunluk_m": 2.2,
+     "yon": "KD"
+    },
+    {
+     "no": "410",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "415",
+     "uzunluk_m": 7.2,
+     "yon": "KB"
+    }
+   ]
+  },
+  {
+   "no": "405",
+   "ad": "MUTFAK",
+   "kat": "4. Kat",
+   "kolon": "K1",
+   "alan_m2": 16.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "B",
+     "uzunluk_m": 4.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "B",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    162.0,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "401",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "407",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "411",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "406",
+   "ad": "MUTFAK",
+   "kat": "4. Kat",
+   "kolon": "K4",
+   "alan_m2": 16.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "D",
+     "uzunluk_m": 4.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "D",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    182.0,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "402",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "408",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "412",
+     "uzunluk_m": 5.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "407",
+   "ad": "HOL",
+   "kat": "4. Kat",
+   "kolon": "K2",
+   "alan_m2": 12.0,
+   "elemanlar": [],
+   "_merkez": [
+    165.5,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "401",
+     "uzunluk_m": 3.2,
+     "yon": "GB"
+    },
+    {
+     "no": "403",
+     "uzunluk_m": 2.2,
+     "yon": "GD"
+    },
+    {
+     "no": "405",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "409",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "411",
+     "uzunluk_m": 2.2,
+     "yon": "KB"
+    },
+    {
+     "no": "413",
+     "uzunluk_m": 3.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "408",
+   "ad": "HOL",
+   "kat": "4. Kat",
+   "kolon": "K3",
+   "alan_m2": 12.0,
+   "elemanlar": [],
+   "_merkez": [
+    178.5,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "402",
+     "uzunluk_m": 3.2,
+     "yon": "GD"
+    },
+    {
+     "no": "404",
+     "uzunluk_m": 2.2,
+     "yon": "GB"
+    },
+    {
+     "no": "406",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "410",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "412",
+     "uzunluk_m": 2.2,
+     "yon": "KD"
+    },
+    {
+     "no": "414",
+     "uzunluk_m": 3.2,
+     "yon": "K"
+    }
+   ]
+  },
+  {
+   "no": "409",
+   "ad": "BANYO",
+   "kat": "4. Kat",
+   "kolon": "K2",
+   "alan_m2": 14.0,
+   "elemanlar": [],
+   "_merkez": [
+    168.75,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "403",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "407",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "413",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "415",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    }
+   ]
+  },
+  {
+   "no": "410",
+   "ad": "BANYO",
+   "kat": "4. Kat",
+   "kolon": "K3",
+   "alan_m2": 14.0,
+   "elemanlar": [],
+   "_merkez": [
+    175.25,
+    8.0
+   ],
+   "komsular": [
+    {
+     "no": "404",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "408",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "414",
+     "uzunluk_m": 4.7,
+     "yon": "K"
+    },
+    {
+     "no": "415",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    }
+   ]
+  },
+  {
+   "no": "411",
+   "ad": "ÇOCUK ODASI",
+   "kat": "4. Kat",
+   "kolon": "K1",
+   "alan_m2": 35.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "B",
+     "uzunluk_m": 7.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "B",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    162.5,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "405",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "407",
+     "uzunluk_m": 2.2,
+     "yon": "GD"
+    },
+    {
+     "no": "413",
+     "uzunluk_m": 8.2,
+     "yon": "D"
+    }
+   ]
+  },
+  {
+   "no": "412",
+   "ad": "ÇOCUK ODASI",
+   "kat": "4. Kat",
+   "kolon": "K4",
+   "alan_m2": 35.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "D",
+     "uzunluk_m": 7.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "D",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    },
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    181.5,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "406",
+     "uzunluk_m": 5.2,
+     "yon": "G"
+    },
+    {
+     "no": "408",
+     "uzunluk_m": 2.2,
+     "yon": "GB"
+    },
+    {
+     "no": "414",
+     "uzunluk_m": 8.2,
+     "yon": "B"
+    }
+   ]
+  },
+  {
+   "no": "413",
+   "ad": "YATAK ODASI 2",
+   "kat": "4. Kat",
+   "kolon": "K2",
+   "alan_m2": 38.5,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    167.75,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "407",
+     "uzunluk_m": 3.2,
+     "yon": "G"
+    },
+    {
+     "no": "409",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "411",
+     "uzunluk_m": 8.2,
+     "yon": "B"
+    },
+    {
+     "no": "415",
+     "uzunluk_m": 8.2,
+     "yon": "GD"
+    }
+   ]
+  },
+  {
+   "no": "414",
+   "ad": "YATAK ODASI 2",
+   "kat": "4. Kat",
+   "kolon": "K3",
+   "alan_m2": 38.5,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 5.5,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    176.25,
+    13.5
+   ],
+   "komsular": [
+    {
+     "no": "408",
+     "uzunluk_m": 3.2,
+     "yon": "G"
+    },
+    {
+     "no": "410",
+     "uzunluk_m": 4.7,
+     "yon": "G"
+    },
+    {
+     "no": "412",
+     "uzunluk_m": 8.2,
+     "yon": "D"
+    },
+    {
+     "no": "415",
+     "uzunluk_m": 8.2,
+     "yon": "GB"
+    }
+   ]
+  },
+  {
+   "no": "415",
+   "ad": "MERDİVEN",
+   "kat": "4. Kat",
+   "alan_m2": 51.0,
+   "elemanlar": [
+    {
+     "isaret": "DD",
+     "yon": "G",
+     "uzunluk_m": 3.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "DD",
+     "yon": "K",
+     "uzunluk_m": 3.0,
+     "yukseklik_m": "kat"
+    },
+    {
+     "isaret": "ÇCP",
+     "yon": "K",
+     "uzunluk_m": 1.2,
+     "yukseklik_m": 1.5
+    }
+   ],
+   "_merkez": [
+    172.0,
+    8.5
+   ],
+   "komsular": [
+    {
+     "no": "403",
+     "uzunluk_m": 7.2,
+     "yon": "GB"
+    },
+    {
+     "no": "404",
+     "uzunluk_m": 7.2,
+     "yon": "GD"
+    },
+    {
+     "no": "409",
+     "uzunluk_m": 5.2,
+     "yon": "B"
+    },
+    {
+     "no": "410",
+     "uzunluk_m": 5.2,
+     "yon": "D"
+    },
+    {
+     "no": "413",
+     "uzunluk_m": 8.2,
+     "yon": "KB"
+    },
+    {
+     "no": "414",
+     "uzunluk_m": 8.2,
+     "yon": "KD"
+    }
+   ],
+   "isitilmiyor": true
+  }
+ ],
+ "_okuma_bilgisi": {
+  "olcek": 0.01,
+  "olcek_kaynak": "$INSUNITS=5",
+  "mahal_sayisi": 75,
+  "plan_grubu": 5,
+  "pencere_bloku": 85,
+  "atanmayan_pencere": 0,
+  "uyari": "Plan grupları kat adayıdır; hangi planın hangi kat olduğunu, kotları, U değerlerini, il/dış sıcaklığı ve kolon atamalarını kullanıcıyla doğrulayın."
+ }
+}

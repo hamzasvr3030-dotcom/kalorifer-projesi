@@ -1,0 +1,136 @@
+{
+  "_kaynak": "Dicle Üniversitesi Makine Müh. Isıtma Havalandırma ders notu (Dr. Atilla Devecioğlu) — TS 2164 tabloları. Sayfa numaraları ders notuna aittir.",
+
+  "dis_sicakliklar_C": {
+    "_kaynak": "EK 3/1 (s.304). [sıcaklık, rüzgarlı mı]. Diyarbakır (-9 R) ders notunda işaretli; diğerleri TS 2164 EK 3/1 tablosundan alınmıştır, raporda yazan değeri ilinizin satırıyla kontrol edin. Listede yoksa proje.dis_sicaklik_C ve proje.ruzgarli girin.",
+    "Adana": [0, false], "Adapazarı": [-3, true], "Adıyaman": [-9, false], "Afyon": [-12, false],
+    "Ağrı": [-24, false], "Aksaray": [-12, false], "Amasya": [-12, false], "Ankara": [-12, true],
+    "Antalya": [3, false], "Artvin": [-9, false], "Aydın": [-3, true], "Balıkesir": [-3, true],
+    "Bartın": [-3, true], "Batman": [-9, false], "Bayburt": [-15, false], "Bilecik": [-9, true],
+    "Bingöl": [-18, true], "Bismil": [-9, false], "Bitlis": [-15, false], "Bolu": [-15, false],
+    "Burdur": [-9, false], "Bursa": [-6, true], "Çanakkale": [-3, true], "Çankırı": [-15, false],
+    "Çorum": [-15, false], "Denizli": [-6, false], "Diyarbakır": [-9, true], "Düzce": [-9, true],
+    "Edirne": [-9, false], "Elazığ": [-12, false], "Erzincan": [-18, false], "Erzurum": [-21, false],
+    "Eskişehir": [-12, false], "Gaziantep": [-9, false], "Isparta": [-12, false], "İstanbul": [-3, true],
+    "İzmir": [0, true], "Kars": [-24, false], "Kayseri": [-15, false], "Konya": [-12, false],
+    "Malatya": [-12, false], "Mardin": [-6, true], "Mersin": [3, false], "Muş": [-18, false],
+    "Samsun": [-3, true], "Siirt": [-9, false], "Sivas": [-18, false], "Şanlıurfa": [-6, false],
+    "Trabzon": [-3, true], "Van": [-15, false]
+  },
+
+  "ic_sicakliklar_C": {
+    "_kaynak": "EK 3/2 (s.303). Anahtar kelime mahal adında aranır, ilk eşleşen kullanılır.",
+    "konut": [
+      ["banyo", 24], ["duş", 24], ["hela", 20], ["wc", 20], ["tuvalet", 20],
+      ["mutfak", 20], ["salon", 20], ["oturma", 20], ["yatak", 20], ["oda", 20],
+      ["hol", 15], ["sofa", 15], ["antre", 15], ["koridor", 15], ["giriş", 15],
+      ["merdiven", 10], ["asansör", 10], ["_diger", 20]
+    ],
+    "okul": [
+      ["_not", "Öğretim binaları satırı ders notu görselinde kesik; TS 2164 değerleri, kontrol edin."],
+      ["derslik", 20], ["sınıf", 20], ["öğretmen", 20], ["müdür", 20], ["laboratuvar", 20],
+      ["kütüphane", 20], ["konferans", 20], ["salon", 20], ["oda", 20], ["büro", 20],
+      ["spor", 15], ["jimnastik", 15], ["soyunma", 22], ["duş", 24], ["banyo", 24],
+      ["hela", 15], ["wc", 15], ["tuvalet", 15], ["koridor", 15], ["hol", 15], ["giriş", 15],
+      ["merdiven", 15], ["_diger", 20]
+    ],
+    "yonetim": [
+      ["hela", 15], ["wc", 15], ["tuvalet", 15], ["büro", 20], ["toplantı", 20],
+      ["sergi", 20], ["hol", 20], ["merdiven", 20], ["_diger", 20]
+    ],
+    "yurt": [
+      ["banyo", 24], ["duş", 24], ["hela", 20], ["wc", 20], ["oda", 20], ["koridor", 15],
+      ["hol", 15], ["merdiven", 10], ["_diger", 20]
+    ]
+  },
+
+  "isletme_bicimi": {
+    "_kaynak": "EK III-7 / Çizelge 7.8 (s.291, 356). I: sürekli (konut, hastane), II: günde 10 saat kesintili (okul, büro), III: günde 14 saat kesintili (cami, spor salonu).",
+    "varsayilan": {"konut": "I", "yurt": "I", "okul": "II", "yonetim": "II"},
+    "D_sinirlari": [0.34, 0.80, 1.73],
+    "ZD_yuzde": {"I": [7, 7, 7, 7], "II": [20, 15, 15, 15], "III": [30, 25, 20, 15]}
+  },
+
+  "ZH_yuzde": {
+    "_kaynak": "EK III-8 (s.294, 356). İki dış duvarlı mahalde köşenin yönü alınır.",
+    "G": -5, "GB": -5, "B": 0, "KB": 5, "K": 5, "KD": 5, "D": 0, "GD": -5
+  },
+
+  "ZW_tablosu": {
+    "_kaynak": "Çizelge 7.9 Kat yükseklik artırımı (s.293). Anahtar: binadaki kat sayısı; değer: [artırım %, o artırımı alan kat numaraları].",
+    "4":  [[0, [1, 2, 3]], [5, [4]]],
+    "5":  [[0, [1, 2, 3]], [5, [4]], [10, [5]]],
+    "6":  [[0, [1, 2, 3]], [5, [4, 5]], [10, [6]]],
+    "7":  [[0, [1, 2, 3]], [5, [4, 5]], [10, [6]], [15, [7]]],
+    "8":  [[0, [1, 2, 3]], [5, [4, 5]], [10, [6, 7]], [15, [8]]],
+    "9":  [[0, [1, 2, 3]], [5, [4, 5, 6]], [10, [7, 8]], [15, [9]]],
+    "10": [[0, [1, 2, 3]], [5, [4, 5, 6]], [10, [7, 8, 9]], [15, [10]]],
+    "11": [[0, [1, 2, 3]], [5, [4, 5, 6]], [10, [7, 8, 9]], [15, [10]], [20, [11]]],
+    "12": [[0, [1, 2, 3]], [5, [4, 5, 6]], [10, [7, 8, 9]], [15, [10, 11]], [20, [12]]],
+    "13": [[0, [1, 2, 3]], [5, [4, 5, 6]], [10, [7, 8, 9]], [15, [10, 11, 12]], [20, [13]]],
+    "14": [[0, [1, 2, 3, 4]], [5, [5, 6, 7]], [10, [8, 9, 10]], [15, [11, 12, 13]], [20, [14]]],
+    "15": [[0, [1, 2, 3, 4, 5]], [5, [6, 7, 8]], [10, [9, 10, 11]], [15, [12, 13, 14]], [20, [15]]]
+  },
+
+  "sizinti": {
+    "_kaynak": "Qs = Σ(a·l)·R·H·ΔT·Ze  [W] (s.296-302, H W·h/m³K tablosuyla; ders örneği: 1,5·2,0·0,9·0,97·29·2 = 152 W)",
+    "a_m3_mh": {
+      "_kaynak": "EK III-10 (s.358)",
+      "ahsap_plastik_tek": 3.0, "ahsap_plastik_muntabik": 2.5, "ahsap_plastik_sizdirmaz": 2.0,
+      "metal_tek": 1.5, "metal_muntabik": 1.5, "metal_sizdirmaz": 1.2,
+      "ic_kapi_esiksiz": 40, "ic_kapi_esikli": 15
+    },
+    "W_l_bolu_A": {
+      "_kaynak": "Çizelge 7.12 / EK III-11 (s.297, 359): pencere yüksekliği h (m) -> W = l/A (1/m)",
+      "pencere": [[0.50, 7.20], [0.63, 6.20], [0.75, 5.30], [0.88, 4.90], [1.00, 4.50],
+                  [1.25, 4.10], [1.30, 3.94], [1.50, 3.70], [2.00, 3.30], [2.50, 3.00]],
+      "iki_kanatli_kapi": 3.30, "tek_kanatli_kapi": 2.60
+    },
+    "R": {
+      "_kaynak": "Çizelge 7.13 / EK III-12 (s.299, 359): A_dış pencere / A_iç kapı oranına göre",
+      "ahsap_plastik": {"sizdirir": 3.0, "sizdirmaz": 1.5},
+      "metal": {"sizdirir": 6.0, "sizdirmaz": 2.5},
+      "kucuk_oran": 0.9, "buyuk_oran": 0.7
+    },
+    "H_Wh_m3K": {
+      "_kaynak": "Yapı ısı özeliği H (s.301). [sıra ev, tek ev]",
+      "normal":   {"korunmus": [0.28, 0.39], "serbest": [0.48, 0.67], "olaganustu": [0.70, 0.97]},
+      "ruzgarli": {"korunmus": [0.48, 0.67], "serbest": [0.70, 0.97], "olaganustu": [0.95, 1.31]}
+    },
+    "Ze": {"tek_duvar": 1.0, "kose": 1.2}
+  },
+
+  "yapi_elemanlari": {
+    "_kaynak": "İşaretler s.290. U değerleri ders örneğindeki değerlerdir (s.310) — projenizin TS 825 hesabındaki U değerleriyle değiştirin.",
+    "DD":   {"ad": "Dış duvar", "U": 0.74, "dis": true},
+    "DD1":  {"ad": "Dış duvar 1", "U": 0.74, "dis": true},
+    "DD2":  {"ad": "Dış duvar 2 (betonarme)", "U": 0.37, "dis": true},
+    "BDD":  {"ad": "Bitişik dış duvar", "U": 0.74, "dis": true},
+    "TP":   {"ad": "Tek pencere", "U": 5.20, "dis": true, "acilir": true},
+    "ÇP":   {"ad": "Çift pencere", "U": 2.70, "dis": true, "acilir": true},
+    "ÇCP":  {"ad": "Çift camlı pencere", "U": 2.70, "dis": true, "acilir": true},
+    "DK":   {"ad": "Dış kapı", "U": 3.50, "dis": true, "acilir": true, "kapi": true},
+    "BK":   {"ad": "Balkon kapısı", "U": 2.70, "dis": true, "acilir": true, "kapi": true},
+    "İD":   {"ad": "İç duvar", "U": 1.65},
+    "İD1":  {"ad": "İç duvar 1", "U": 1.65},
+    "İD2":  {"ad": "İç duvar 2", "U": 2.35},
+    "İK":   {"ad": "İç kapı", "U": 2.00, "kapi": true},
+    "KD":   {"ad": "Komşu duvar", "U": 1.65},
+    "Ta":   {"ad": "Tavan", "U": 2.41},
+    "Dö":   {"ad": "Döşeme", "U": 2.41},
+    "Ta_çatı":   {"ad": "Tavan (çatı / dış hava)", "U": 0.40, "_not": "En üst kat tavanı için; TS 825 hesabınızdaki değeri girin."},
+    "Dö_toprak": {"ad": "Döşeme (toprak temaslı)", "U": 0.60, "_not": "En alt kat döşemesi için; TS 825 hesabınızdaki değeri girin."},
+    "Ko":   {"ad": "Kolon", "U": 2.35, "dis": true},
+    "Ki":   {"ad": "Kiriş", "U": 2.35, "dis": true},
+    "BP":   {"ad": "Beton perde", "U": 2.35, "dis": true},
+    "TTBP": {"ad": "Toprak temaslı beton perde", "U": 2.35}
+  },
+  "eski_kodlar": {"P": "ÇCP", "T": "Ta", "D": "Dö", "ID": "İD", "IT": "Dö"},
+
+  "kazan_ZR": {
+    "_kaynak": "Tablo 2 (s.316): QK = Qh·(1+ZR)",
+    "sicak_hacim_yalitimli": 0.05, "soguk_hacim_yalitimli": 0.10, "soguk_cati_arasi_kanal": 0.15
+  },
+  "pompa": {"_kaynak": "s.341-342: Vp = 3,6·Qk/(c·ρ·(Tg−Td)), Hp = ΣLR + ΣZ + artırım (300–800 mmSS)",
+            "c_kJ_kgK": 4.2, "rho_kg_m3": 1000, "basinc_artirimi_mmSS": 500}
+}
