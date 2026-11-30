@@ -424,9 +424,9 @@ def boru(mahaller, rads, P, T, B, kat_sirali):
                 k_yol[b_] = k_yol[a] + [si]
             for r in kr:
                 sb = seg(f"bag_{r['etiket']}", f"{r['etiket']} radyatör bağlantısı", "bag", r["Q_W"],
-                         ts["radyator_bag_m"], "radyator", k["ad"], r["kat"])
+                         r.get("bag_m", ts["radyator_bag_m"]), "radyator", k["ad"], r["kat"])
                 r["baglanti_boru"] = segs[sb]["boru"]
-                yatay = k.get("kazandan_mesafe_m", 10) + ts["radyator_bag_m"] + ts["kazan_baglanti_m"]
+                yatay = k.get("kazandan_mesafe_m", 10) + r.get("bag_m", ts["radyator_bag_m"]) + ts["kazan_baglanti_m"]
                 dusey = ts["kolon_dibi_m"] + kot[kat_i[r["kat"]]] - kot[0]
                 yol[r["etiket"]] = {"segler": [s_kazan] + k_yol[kat_i[r["kat"]]] + [sb],
                                     "uzaklik_m": yatay + dusey}
@@ -500,6 +500,13 @@ def main():
 
     mahaller, meta = isi_kaybi(P, T)
     rads = radyator(mahaller, P, K)
+    import yerlesim
+    plan = yerlesim.plan_yerlesimi(P, rads)
+    if plan:                           # branşman boyları plandan (yatay güzergah + 0,3 m düşey)
+        by = {ry["etiket"]: ry for ry in plan["radyatorler"]}
+        for r in rads:
+            if r["etiket"] in by and "bransman_m" in by[r["etiket"]]:
+                r["bag_m"] = round(by[r["etiket"]]["bransman_m"] + 0.3, 2)
     kat_sirali = P["katlar"]
     bor = boru(mahaller, rads, P, T, B, kat_sirali) if rads else None
 
@@ -518,7 +525,14 @@ def main():
     for r in mahaller:
         r.pop("_m", None)
     QT = sum(r["QT_W"] for r in mahaller)
-    out = {"proje": pr, "meta": meta, "katlar": kat_sirali, "kolonlar": P.get("kolonlar", []),
+    geo = None
+    if plan:
+        geo = {"plan": plan, "poligon": {m["no"]: m["_poligon"] for m in P["mahaller"] if m.get("_poligon")},
+               "mahal_kat": {m["no"]: m["kat"] for m in P["mahaller"]},
+               "mahal_ad": {m["no"]: m["ad"] for m in P["mahaller"]},
+               "isitilmayan": [m["no"] for m in P["mahaller"] if m.get("isitilmiyor")],
+               "okuma": P.get("_okuma_bilgisi", {})}
+    out = {"proje": pr, "meta": meta, "katlar": kat_sirali, "kolonlar": P.get("kolonlar", []), "geometri": geo,
            "mahaller": mahaller, "radyatorler": rads, "boru": bor, "pompa": pompa,
            "kazan": {"Qh_isiticilar_W": Qh_isit, "ZR": ZR, "QK_W": round(QK), "QK_kcal_h": round(QK * W2KCAL)},
            "ozet": {"QT_W": round(QT), "QT_kcal_h": round(QT * W2KCAL),

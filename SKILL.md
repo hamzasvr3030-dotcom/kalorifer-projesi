@@ -9,6 +9,9 @@ Yöntem ve bütün tablolar Dicle Üniversitesi Makine Müh. "Isıtma Havalandı
 (Dr. Atilla Devecioğlu, s.288–344, EK 3) alınmıştır. Çıktı ders notundaki çizelge formlarıyla aynıdır:
 Isı kaybı cetveli → Radyatör ve donanım çizelgesi → Kazan → Boru çapı hesabı çizelgesi →
 ζ değerlerini hesaplama çizelgesi → Kolon şeması. Ayrıntı: `referans/yontem.md`.
+Ayrıca verilen DWG'yi ısı kaybına göre düzeltir (s.321): her odaya no/sıcaklık/ad/ısıl yük, pencere altlarına
+radyatörler (tip-dilim), numaralı kolonlar, gidiş/dönüş branşmanları ve ana hat → `_tesisat_plani.dxf` (+ .dwg),
+ve **Boru türleri çizelgesi** (boru cinsi, norm, çap, uzunluk, fire) ile armatür listesi verir.
 Kullanıcıyla Türkçe konuş.
 
 ## Kurulum (ilk kullanımda kontrol et)
@@ -40,6 +43,10 @@ adlarını incele ve `--katman` ile tekrar dene. Okunanlar taslaktır, doğrulat
   **pencere çerçevesi** (a için): `ahsap_plastik_sizdirmaz` (2,0) / `metal_tek` (1,5) … (EK III-10).
 - **Kolonlar**: hangi mahal hangi kolona bağlı, kolonların kollektörden ana hat boyunca uzaklığı
   (`kazandan_mesafe_m`), ana hat adı (`ana_hat`). Bilinmiyorsa mahal konumlarına (`_merkez`) göre öner, onaylat.
+  Kolonun plandaki yeri otomatik seçilir (radyatörlerine en yakın radyatör ucu); kullanıcı isterse
+  `"konum_m": [x, y]` (kat orijinine göre metre) ile verilir.
+- `_poligon`, `_konum`, `_orijin`, `_okuma_bilgisi` alanlarını SİLME: plan çizimi ve branşman boyları bunlarla yapılır.
+  Plan → kat eşlerken `katlar[].\_orijin` ve `_plan` alanlarını ilgili katta bırak.
 - Isıtılmayan mahaller (merdiven kovası, kazan dairesi): `"isitilmiyor": true` — hesaplanmaz, komşu sıcaklığı olur.
   Radyatör konmayacak mahal: `"radyator": false`.
 Kullanıcı ortada değilse varsayılanlarla devam et ve rapordaki kabulleri söyle.
@@ -51,11 +58,14 @@ python <skill>/scripts/hesapla.py proje.json -o sonuc.json
 Kontroller: konutta mahal QT/alan genelde 30–150 W/m²; ZH yönleri; banyo 24 °C, hol 15 °C;
 radyatör dilim sayıları makul (grup başına en çok 25 dilim, aşarsa gruplara bölünür); boru hızları ≤ 0,8 m/s.
 
-### 4. Rapor
+### 4. Rapor + düzeltilmiş çizim
 ```bash
-python <skill>/scripts/rapor.py sonuc.json -o <Proje>_Kalorifer.pdf
+python <skill>/scripts/rapor.py sonuc.json -o <Proje>_Kalorifer.pdf [-g plan.dwg]
 ```
-Tek PDF (yatay A4 çizelgeler + kolon şeması) ve ayrıca `_kolon_semasi.pdf/.png`. PDF sayfalarını görüntüye
+Çıktılar: tek PDF (çizelgeler → boru türleri çizelgesi → kat tesisat planları → kolon şeması),
+`<Proje>_Kalorifer_tesisat_plani.dxf` (orijinal çizim + ISITMA-* katmanları; girdi DWG ise ODA ile .dwg de),
+`_planlar/plan_NN.pdf/.png`, `_kolon_semasi.pdf/.png`. Orijinal çizim `_okuma_bilgisi.kaynak_cizim` yolundan
+bulunur; taşındıysa `-g` ile ver. Sadece çizim için: `python <skill>/scripts/plan_ciz.py sonuc.json -o X.dxf`. PDF sayfalarını görüntüye
 çevirip (ör. `pdftoppm -r 60 -png`) kontrol et, sonra kullanıcıya ver.
 
 ## proje.json (özet)
@@ -90,4 +100,5 @@ Qh = 1300 W, Qs = 152 W, QT = 1452 W, 144/500 × 12 dilim. Formüller değiştir
 - Ön proje hesabıdır; U değerleri TS 825 hesabından gelmeli, resmi proje makine mühendisince imzalanmalı.
 - DWG okuma kapalı polyline'larla çizilmiş mahallere dayanır; ayrı çizgilerle çizilmiş planlarda mahalleri
   bulamayabilir. Kapı blokları okunmaz (İK/DK elle eklenir).
-- Kolon şeması şematiktir (ölçeksiz); kat planlarına radyatör yerleşimi çizilmez.
+- Kolon şeması şematiktir (ölçeksiz). Plandaki radyatör/kolon yerleşimi ve branşman güzergahı otomatik ve
+  şematiktir (L biçimli, duvarları kesebilir); kolon yerini `konum_m` ile düzelt, çizimi AutoCAD'de son kontrol et.

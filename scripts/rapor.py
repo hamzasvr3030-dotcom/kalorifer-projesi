@@ -6,7 +6,7 @@ sonuc.json -> Kalorifer tesisatı proje hesap raporu (PDF), ders notundaki çize
 
   python rapor.py sonuc.json -o Kalorifer_Projesi.pdf
 """
-import argparse, json, os, sys
+import argparse, json, math, os, sys
 from pathlib import Path
 from datetime import date
 
@@ -424,6 +424,7 @@ def boru_cizelgesi(S, el):
         f"{f(S['kazan']['QK_W'])} / (4,2 × 1000 × {pr.get('rejim_C', [90, 70])[0] - pr.get('rejim_C', [90, 70])[1]}) = "
         f"<b>{f(pm['Vp_m3_h'], 2)} m³/h</b>.", N))
     zeta_cizelgesi(S, el)
+    boru_turleri(S, el)
 
     # tüm boru parçaları
     el.append(PageBreak())
@@ -434,6 +435,84 @@ def boru_cizelgesi(S, el):
         rows.append([s_["ad"][:46], tur.get(s_["tur"], s_["tur"]), f(s_["Q_W"]), f(s_["L1_m"], 1), s_["boru"],
                      f(s_["v"], 2), f(s_["R"], 1), s_.get("kritik_parca", "")])
     el.append(tablo(rows, [GEN * x for x in (0.34, 0.1, 0.1, 0.1, 0.12, 0.07, 0.08, 0.08)], font=6.8, sag_bas=2))
+
+
+# ------------------------------------------------------------------ BORU TÜRLERİ ÇİZELGESİ
+def boru_turleri(S, el):
+    B = S["boru"]
+    if not B:
+        return
+    pr = S["proje"]
+    tablo_ = json.loads((Path(__file__).resolve().parent.parent / "veri" / "boru_tablosu.json").read_text(encoding="utf-8"))
+    norm = {b["ad"]: b for b in tablo_["borular"]}
+    fire = pr.get("boru_fire", 0.10)
+    yer_ad = {"kazan": "Kazan–kollektör", "ana": "Ana hat", "kolon_dibi": "Kolon", "kolon": "Kolon", "bag": "Branşman"}
+    top = {}
+    for s_ in B["segmentler"]:
+        a = top.setdefault(s_["boru"], {"yer": set(), "L": 0.0, "adet": 0})
+        a["yer"].add(yer_ad.get(s_["tur"], s_["tur"]))
+        a["L"] += s_["L1_m"]
+        a["adet"] += 1
+    sira = [b["ad"] for b in tablo_["borular"] if b["ad"] in top]
+    el.append(PageBreak())
+    rows = [["BORU TÜRLERİ ÇİZELGESİ"] + [""] * 8 + ["SAYFA", "1"],
+            [pr.get("ad", "").upper()] + [""] * 8 + ["KAT", "Tümü"],
+            ["Sıra", "Boru cinsi", "Norm", "Anma çapı", "İç çap\nmm", "Kullanıldığı yer", "Gidiş\nm", "Dönüş\nm",
+             "Toplam\nm", f"Fire %{fire * 100:.0f}\nm", "Sipariş\nm"]]
+    genel = 0.0
+    for i, ad in enumerate(sira, 1):
+        b = norm[ad]
+        cins = "Vidalı siyah çelik boru (yarı ağır)" if b["norm"].startswith("DIN 2440") else "Dikişsiz çelik boru"
+        L = top[ad]["L"]
+        genel += 2 * L
+        rows.append([i, cins, b["norm"].split(" DN")[0], ad, f(b["ic_cap_mm"], 2),
+                     ", ".join(sorted(top[ad]["yer"])), f(L, 1), f(L, 1), f(2 * L, 1), f(2 * L * fire, 1),
+                     f(math.ceil(2 * L * (1 + fire))) ])
+    rows.append(["", "TOPLAM", "", "", "", "", "", "", f(genel, 1), f(genel * fire, 1), f(math.ceil(genel * (1 + fire)))])
+    g = [0.04, 0.2, 0.08, 0.09, 0.06, 0.2, 0.06, 0.06, 0.07, 0.07, 0.07]
+    gen = [GEN * x / sum(g) for x in g]
+    st = form_stili(7.6) + [("SPAN", (0, 0), (8, 0)), ("SPAN", (0, 1), (8, 1)), ("FONT", (0, 0), (8, 0), FB, 11),
+                            ("FONT", (0, 1), (8, 1), FB, 8.5), ("TEXTCOLOR", (0, 1), (8, 1), colors.HexColor("#6a1b9a")),
+                            ("ALIGN", (0, 0), (-1, 2), "CENTER"), ("FONT", (0, 2), (-1, 2), FB, 7.4),
+                            ("FONT", (9, 0), (-1, 1), FB, 8), ("LINEBELOW", (0, 2), (-1, 2), 0.9, CIZGI),
+                            ("ALIGN", (6, 3), (-1, -1), "RIGHT"), ("ALIGN", (0, 3), (0, -1), "CENTER"),
+                            ("FONT", (0, -1), (-1, -1), FB, 8), ("TEXTCOLOR", (8, -1), (-1, -1), KIRMIZI)]
+    t = Table(rows, colWidths=gen, repeatRows=3)
+    t.setStyle(TableStyle(st))
+    el.append(t)
+    el.append(Paragraph("Uzunluklar boru çapı hesabındaki hatlardan alınmıştır (gidiş ve dönüş eşit). Branşman boyları "
+                        "plan üzerindeki güzergahtan ölçülmüştür; çizim yoksa varsayılan bağlantı boyu kullanılır.", K))
+
+    # armatür ve donanım
+    R = S["radyatorler"]
+    kol = sorted({r["kolon"] for r in R if r["kolon"]})
+    musluk, rekor = {}, {}
+    for r in R:
+        c_ = r.get("baglanti_boru", '1/2"')
+        musluk[c_] = musluk.get(c_, 0) + r["musluk"]
+        rekor[c_] = rekor.get(c_, 0) + r["rekor"]
+        
+    dip = {s_["kolon"]: s_["boru"] for s_ in B["segmentler"] if s_["tur"] == "kolon_dibi"}
+    kv = {}
+    for k_ in kol:
+        kv[dip.get(k_, "")] = kv.get(dip.get(k_, ""), 0) + 2
+    pm, kz = S["pompa"], S["kazan"]
+    ar = [["Sıra", "Malzeme", "Özellik", "Adet"]]
+    satir = [("Döküm radyatör", f"{', '.join(sorted({r['tip'] for r in R}))} — toplam {sum(r['dilim'] for r in R)} dilim", f"{len(R)} grup")]
+    satir += [("Radyatör musluğu (vanası)", c_, n) for c_, n in sorted(musluk.items())]
+    satir += [("Rekor", c_, n) for c_, n in sorted(rekor.items())]
+    satir += [("Radyatör konsolu", "", sum(r["konsol"] for r in R)), ("Radyatör kelepçesi", "", sum(r["kelepce"] for r in R))]
+    satir += [("Kolon vanası (eğik)", c_, n) for c_, n in sorted(kv.items())]
+    satir += [("Otomatik hava atma cihazı", "kolon başlarına", len(kol)),
+              ("Kollektör (gidiş + dönüş)", f"{len({k_.get('ana_hat', 'A') for k_ in S.get('kolonlar', [])})} çıkışlı", 2),
+              ("Sirkülasyon pompası", f"Vp = {f(pm['Vp_m3_h'], 2)} m³/h, Hp = {f(pm['Hp_mSS'], 2)} mSS", 1),
+              ("Kazan", f"QK = {f(kz['QK_W'] / 1000, 1)} kW ({f(kz['QK_kcal_h'])} kcal/h)", 1),
+              ("Kapalı genleşme deposu", "kazan kapasitesine göre", 1)]
+    for i, (a, b, n) in enumerate(satir, 1):
+        ar.append([i, a, b, n])
+    el.append(Spacer(1, 8))
+    el.append(Paragraph("Armatür ve donanım listesi", H2))
+    el.append(tablo(ar, [GEN * 0.05, GEN * 0.3, GEN * 0.4, GEN * 0.1], font=7.8, sag_bas=3))
 
 
 # ------------------------------------------------------------------ ζ DEĞERLERİNİ HESAPLAMA ÇİZELGESİ (s.344)
@@ -500,12 +579,26 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("sonuc")
     ap.add_argument("-o", "--cikti", default="Kalorifer_Projesi.pdf")
+    ap.add_argument("-g", "--girdi", help="orijinal DWG/DXF (varsayılan: okunan dosya)")
     a = ap.parse_args()
     S = json.loads(Path(a.sonuc).read_text(encoding="utf-8"))
     cikti = Path(a.cikti)
     sema = cikti.with_name(cikti.stem + "_kolon_semasi.pdf")
     if S.get("boru"):
         kolon_semasi.ciz(S, str(sema), str(sema.with_suffix(".png")))
+    plan_pdfler = []
+    G = S.get("geometri")
+    kaynak = a.girdi or (G or {}).get("okuma", {}).get("kaynak_cizim")
+    if G and kaynak and Path(kaynak).exists():
+        try:
+            import plan_ciz
+            dxf, dwg, plan_pdfler = plan_ciz.ciz(S, kaynak, str(cikti.with_name(cikti.stem + "_tesisat_plani.dxf")),
+                                                 cikti.with_name(cikti.stem + "_planlar"))
+            print(f"-> {dxf}" + (f"\n-> {dwg}" if dwg else ""))
+        except Exception as e:
+            print(f"Uyarı: tesisat planı çizilemedi: {e}")
+    elif G:
+        print("Uyarı: orijinal çizim bulunamadı; tesisat planı için -g plan.dwg verin.")
 
     gecici = cikti.with_name(cikti.stem + "_tmp.pdf")
     doc = SimpleDocTemplate(str(gecici), pagesize=SAYFA, leftMargin=KENAR, rightMargin=KENAR,
@@ -530,6 +623,9 @@ def main():
         w = PdfWriter()
         for p in PdfReader(str(gecici)).pages:
             w.add_page(p)
+        for pp in plan_pdfler:
+            for p in PdfReader(pp).pages:
+                w.add_page(p)
         if sema.exists():
             for p in PdfReader(str(sema)).pages:
                 w.add_page(p)

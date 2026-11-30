@@ -183,7 +183,8 @@ def main():
         taslak_mahaller.append({
             "no": no, "ad": ad, "kat": plan, "kolon": "K1",
             "alan_m2": round(p.area, 2), "elemanlar": elemanlar,
-            "_merkez": [round(p.centroid.x, 2), round(p.centroid.y, 2)]})
+            "_merkez": [round(p.centroid.x, 2), round(p.centroid.y, 2)],
+            "_poligon": [[round(x, 3), round(y, 3)] for x, y in list(p.exterior.coords)[:-1]]})
 
     # her pencereyi en yakın tek dış kenara ata
     for w in pencereler:
@@ -193,7 +194,8 @@ def main():
         if kenar.distance(w["nokta"]) <= a.duvar_tol:
             w["atandi"] = True
             liste.insert(liste.index(duvar) + 1, {"isaret": "ÇCP", "yon": duvar["yon"],
-                                                  "uzunluk_m": w["genislik"], "yukseklik_m": a.pencere_h})
+                                                  "uzunluk_m": w["genislik"], "yukseklik_m": a.pencere_h,
+                                                  "_konum": [round(w["nokta"].x, 3), round(w["nokta"].y, 3)]})
 
     # aynı plandaki komşu mahaller ve ortak duvar uzunlukları (iç duvar ısı kaybı için)
     mh = {m["no"]: m for m in taslak_mahaller}
@@ -218,13 +220,14 @@ def main():
                   "otomatik_tavan_doseme": True, "otomatik_ic_duvar": True,
                   "radyator_tip": "144/500", "R_secim": 5.0, "kazan_ZR": 0.10},
         "yapi_elemanlari": {},
-        "katlar": [{"ad": f"Plan {i + 1}", "kot_m": None, "yukseklik_m": 3.0}
-                   for i in range(len(gruplar))],
+        "katlar": [{"ad": f"Plan {i + 1}", "kot_m": None, "yukseklik_m": 3.0, "_plan": f"Plan {i + 1}",
+                    "_orijin": [round(g.bounds[0] + a.duvar_tol / 2, 3), round(g.bounds[1] + a.duvar_tol / 2, 3)]}
+                   for i, g in enumerate(gruplar)],
         "kolonlar": [{"ad": "K1", "kazandan_mesafe_m": 10, "ana_hat": "A"}],
         "tesisat": {"kazan_baglanti_m": 2.0, "kolon_dibi_m": 3.0, "radyator_bag_m": 1.0},
         "mahaller": taslak_mahaller,
         "_okuma_bilgisi": {
-            "olcek": s, "olcek_kaynak": olcek_kaynak,
+            "olcek": s, "olcek_kaynak": olcek_kaynak, "kaynak_cizim": str(Path(a.girdi).resolve()),
             "mahal_sayisi": len(taslak_mahaller), "plan_grubu": len(gruplar),
             "pencere_bloku": len(pencereler),
             "atanmayan_pencere": sum(1 for w in pencereler if not w.get("atandi")),
