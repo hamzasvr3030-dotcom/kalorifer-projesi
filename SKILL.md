@@ -46,7 +46,16 @@ Ders bilgileri `veri/ders.json`'dan gelir: T.C. Dicle Üniversitesi Mühendislik
 **Bina adı = verilen DWG dosyasının adı** (`proje.bina_adi`, dwg_oku.py dosya adından doldurur; kapakta büyük harfle
 yazılır, örn. "Huzurevi_Binasi.dwg" → HUZUREVİ BİNASI). Değiştirme; kullanıcı açıkça isterse değiştir.
 Konum satırı için **ilçeyi** sor (`proje.ilce`, örn. Kayapınar) → "(Kayapınar / Diyarbakır – Bodrum + Zemin + 7 Kat)".
-Kapak örnek ödev kapağı düzenindedir (dikey A4, serif yazı); diğer sayfalar yatay A4 çizelgeler.
+Rapor, örnek proje ödevi düzenindedir (Times yazı tipi, siyah-beyaz, sayfa no altta ortada; metin bölümleri dikey,
+çizelgeler ve planlar yatay A4): Kapak → İçindekiler → 1 Giriş → 2 Proje bilgileri ve kabuller → 3 Mahal listesi →
+4 U değerleri → 5 Örnek ısı kaybı hesabı (1. kattan bir oda, adım adım) → 6 Isı kaybı cetvelleri (kat kat; aynı
+mahaller "… nolu mahal ile aynıdır" diye referanslanır) + bina özeti → 7 Radyatör seçimi + kat kat radyatör ve donanım
+çizelgeleri → 8 Kazan (QK, Ak, piyasadan seçilen kazan) → 9 Pompa → 10 Kapalı genleşme deposu → 11 Boru çapı
+(çizelge, kolon yükleri, ζ çizelgesi, boru türleri çizelgesi) → 12 Baca ve kazan dairesi → 13 Projeler (bodrum kazan
+dairesi planı, kat planları, kolon şeması) → 14 Sonuç ve kaynaklar.
+U değerleri katmanlarıyla verilirse 4. bölümde TS 825 hesap tablosu otomatik çıkar:
+`"yapi_elemanlari": {"DD": {"ad": "Dış duvar", "Rsi": 0.13, "Rse": 0.04, "katmanlar": [{"ad": "İç sıva", "d": 0.02, "k": 0.87}, …]}}`
+(U değerini ayrıca `"U"` ile de yaz; hesap `U`'yu kullanır). Kullanıcı mimari projeden katmanları biliyorsa sor.
 Ayrıca sor: **yakıt** (`"yakit": "dogalgaz|fuel_oil|lpg|komur|kok|odun"`), kazan adedi, bodrum yüksekliği
 (`bodrum_yuksekligi_m`, kazan dairesi bodrumda kabul edilir).
 - **Plan → kat** eşleşmesi, kat sırası (alttan üste) ve kat yükseklikleri. Normal kat tek çizilmişse
@@ -72,7 +81,8 @@ Kullanıcı ortada değilse varsayılanlarla devam et ve rapordaki kabulleri sö
 ```bash
 python <skill>/scripts/hesapla.py proje.json -o sonuc.json
 ```
-Kontroller: konutta mahal QT/alan genelde 30–150 W/m²; ZH yönleri; banyo 24 °C, hol 15 °C;
+Kurallar: 2 dilim veya daha az çıkan mahale radyatör konmaz (komşu odalardan ısınır); her radyatöre 1 musluk,
+1 rekor, 1 kelepçe, 2 konsol (12 dilimden büyükse 3). Kontroller: konutta mahal QT/alan genelde 30–150 W/m²; ZH yönleri; banyo 24 °C, hol 15 °C;
 radyatör dilim sayıları makul (grup başına en çok 25 dilim, aşarsa gruplara bölünür); boru hızları ≤ 0,8 m/s.
 
 ### 4. Rapor + düzeltilmiş çizim

@@ -47,7 +47,7 @@ def interp(x, xs, ys):
 
 
 def ic_sicaklik(ad, tablo):
-    a = ad.lower().replace("İ", "i")
+    a = str(ad).replace("İ", "i").replace("I", "ı").lower()   # Türkçe küçük harf (MERDİVEN → merdiven)
     for k, v in tablo:
         if k.startswith("_"):
             continue
@@ -307,6 +307,11 @@ def radyator(mahaller, P, K):
             Wd *= ((tm - r["ti"]) / (80 - r["ti"])) ** 1.3
         Wd = round(Wd, 1)
         n = math.ceil(r["QT_W"] / Wd - 1e-9)
+        sinir = pr.get("radyator_konmaz_dilim", K.get("radyator_konmaz_dilim", 2))
+        if n <= sinir and not m.get("radyator_zorla"):
+            r["radyator_durum"] = f"Isıtılır (radyatör yok, ≤{sinir} dilim)"
+            r["hesap_dilim"] = n
+            continue
         grup = int(m.get("radyator_grup", math.ceil(n / K["grup_basina_max_dilim"])))
         dpg = math.ceil(n / grup)
         yuz = kt.get("dilim_yuzey_m2")
@@ -319,7 +324,9 @@ def radyator(mahaller, P, K):
                   "birim_verim_W_m2": round(Wd / yuz, 1) if yuz else None,
                   "genislik_mm": kt.get("genislik_mm", int(tip.split("/")[0])),
                   "yukseklik_mm": kt.get("yukseklik_mm", int(tip.split("/")[1])),
-                  "Q_W": r["QT_W"] / grup, "konsol": dn["konsol"], "kelepce": dn["kelepce"],
+                  "Q_W": r["QT_W"] / grup,
+                  "konsol": dn.get("konsol_buyuk", dn["konsol"]) if dpg > dn.get("konsol_sinir_dilim", 999) else dn["konsol"],
+                  "kelepce": dn["kelepce"],
                   "musluk": dn["musluk"], "rekor": dn["rekor"]}
             r["radyatorler"].append(rd)
             liste.append(rd)
@@ -527,6 +534,38 @@ def kazan_baca(P, T, QK_W, kat_sirali):
             "statik_bar": st, "on_gaz_bar": round(st + 0.3, 2)}
 
 
+def kazan_secimi_genlesme(P, T, K, B, Qh_isit, ZR, QK, rads, bor, kb, kat_sirali):
+    pr = P["proje"]
+    ks, gn = T["kazan_secim"], T["genlesme"]
+    Ak = Qh_isit / ks["kv_W_m2"] * (1 + ZR)
+    n = kb["kazan_adedi"]
+    secilen = pr.get("secilen_kazan_kW") or next((x for x in ks["piyasa_kW"] if x >= QK / 1000 / n), math.ceil(QK / 1000 / n))
+    yuz = 0.0
+    for r in rads:
+        y = r.get("yuzey_m2")
+        if y is None:
+            y = r["dilim"] * K["tipler"].get("144/500", {}).get("dilim_yuzey_m2", 0.21)
+        yuz += y
+    boru_lt = 0.0
+    if bor:
+        for s_ in bor["segmentler"]:
+            d = s_["d_mm"] / 1000
+            boru_lt += math.pi * d * d / 4 * 2 * s_["L1_m"] * 1000
+    v_rad = yuz * gn["radyator_lt_m2"]
+    v_kaz = Ak * gn["kazan_lt_m2"]
+    Vs = v_rad + v_kaz + boru_lt
+    Vd = gn["Vd_orani"] * Vs
+    Pgo = max(gn["Pgo_min_bar"], kb["statik_bar"]) if pr.get("kazan_yeri", "bodrum") == "bodrum" else gn["Pgo_min_bar"]
+    Ptu = pr.get("emniyet_ventili_bar", max(gn["Ptu_bar"], math.ceil(Pgo + 1)))
+    Vgk = (Vd + Vs * gn["E"]) * (Ptu + 1) / (Ptu - Pgo)
+    depo = next((x for x in gn["standart_lt"] if x >= Vgk), math.ceil(Vgk))
+    return {"Ak_m2": round(Ak, 2), "kv": ks["kv_W_m2"], "secilen_kW": secilen, "kazan_adedi": n,
+            "radyator_yuzey_m2": round(yuz, 2), "V_radyator_lt": round(v_rad), "V_kazan_lt": round(v_kaz),
+            "V_boru_lt": round(boru_lt), "Vs_lt": round(Vs), "Vd_lt": round(Vd, 1), "E": gn["E"], "Ptu_bar": Ptu,
+            "Pgo_bar": round(Pgo, 2), "Vgk_lt": round(Vgk, 1), "depo_lt": depo,
+            "radyator_lt_m2": gn["radyator_lt_m2"], "kazan_lt_m2": gn["kazan_lt_m2"]}
+
+
 # ------------------------------------------------------------------ ana
 def main():
     ap = argparse.ArgumentParser()
@@ -555,6 +594,7 @@ def main():
     ZR = pr.get("kazan_ZR", T["kazan_ZR"]["soguk_hacim_yalitimli"])
     QK = Qh_isit * (1 + ZR)
     kb = kazan_baca(P, T, QK, kat_sirali)
+    ksg = kazan_secimi_genlesme(P, T, K, B, Qh_isit, ZR, QK, rads, bor, kb, kat_sirali)
     tg, tr = pr.get("rejim_C", [90, 70])
     pm = T["pompa"]
     pompa = None
@@ -566,6 +606,7 @@ def main():
                  "Hp_mmSS": round(Hp), "Hp_mSS": round(Hp / 1000, 2), "Hp_kPa": round(Hp * 9.81 / 1000, 1)}
     for r in mahaller:
         r.pop("_m", None)
+        r.setdefault("radyator_durum", "Isıtılır" if r.get("radyatorler") else "Isıtılır (radyatör yok)")
     QT = sum(r["QT_W"] for r in mahaller)
     geo = None
     if plan:
@@ -574,10 +615,15 @@ def main():
                "mahal_ad": {m["no"]: m["ad"] for m in P["mahaller"]},
                "isitilmayan": [m["no"] for m in P["mahaller"] if m.get("isitilmiyor")],
                "okuma": P.get("_okuma_bilgisi", {})}
+    ic_tablo = T["ic_sicakliklar_C"].get(meta["bina_tipi"], T["ic_sicakliklar_C"]["konut"])
+    isitilmayan = [{"no": m["no"], "ad": m["ad"], "kat": m["kat"], "alan_m2": m.get("alan_m2"),
+                    "ti": m.get("ic_sicaklik_C", ic_sicaklik(m["ad"], ic_tablo))}
+                   for m in P["mahaller"] if m.get("isitilmiyor")]
     out = {"proje": pr, "meta": meta, "katlar": kat_sirali, "kolonlar": P.get("kolonlar", []), "geometri": geo,
+           "isitilmayan_mahaller": isitilmayan, "yapi_elemanlari_tanim": P.get("yapi_elemanlari", {}),
            "mahaller": mahaller, "radyatorler": rads, "boru": bor, "pompa": pompa,
            "kazan": {"Qh_isiticilar_W": Qh_isit, "ZR": ZR, "QK_W": round(QK), "QK_kcal_h": round(QK * W2KCAL)},
-           "kazan_dairesi": kb,
+           "kazan_dairesi": kb, "kazan_secim": ksg,
            "ozet": {"QT_W": round(QT), "QT_kcal_h": round(QT * W2KCAL),
                     "alan_m2": round(sum(r["alan_m2"] or 0 for r in mahaller), 1),
                     "kat_toplamlari": {k["ad"]: round(sum(r["QT_W"] for r in mahaller if r["kat"] == k["ad"]))
@@ -593,6 +639,7 @@ def main():
         print(f"{r['no']:7}{r['ad'][:17]:18}{r['ti']:>4}{r['q0_W']:>8.0f}{r['Z']:>6.2f}{r['Qh_W']:>8.0f}"
               f"{r['Qs_W']:>7.0f}{r['QT_W']:>8.0f}  {rd}")
     print(f"Toplam ısı kaybı {QT:,.0f} W | ısıtıcılar {Qh_isit:,.0f} W | kazan QK = {QK / 1000:.1f} kW")
+    print(f"Kazan: Ak={ksg['Ak_m2']} m² → seçilen {ksg['secilen_kW']} kW | genleşme deposu Vgk={ksg['Vgk_lt']} lt → {ksg['depo_lt']} lt")
     print(f"Baca: {kb['baca_kenar_cm']}×{kb['baca_kenar_cm']} cm (H={kb['baca_H_m']} m) | kazan dairesi "
           f"{kb['daire_m'][0]}×{kb['daire_m'][1]}×{kb['daire_m'][2]} m")
     if bor:

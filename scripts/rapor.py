@@ -14,7 +14,8 @@ from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib import colors
 from reportlab.lib.units import mm
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Flowable)
+from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Flowable,
+                                BaseDocTemplate, PageTemplate, Frame, NextPageTemplate, Image, KeepTogether, CondPageBreak)
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
@@ -33,35 +34,60 @@ GEN = SAYFA[0] - 2 * KENAR
 
 
 
+def tr_alt(x):
+    return str(x).replace("I", "ı").replace("İ", "i").lower()
+
+
+def ad_goster(ad):
+    """Çizimden büyük harfle gelen oda adlarını 'Çocuk Odası' biçimine çevirir."""
+    ad = str(ad).strip()
+    if ad and ad == tr_ust(ad):
+        return " ".join((tr_ust(w[0]) + tr_alt(w[1:])) if w else w for w in tr_alt(ad).split(" "))
+    return ad
+
+
 def tr_ust(x):
     """Türkçe büyük harf (i→İ, ı→I)."""
     return str(x).replace("i", "İ").replace("ı", "I").upper()
 
 def font_kaydet():
-    adaylar = [("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
-               ("C:/Windows/Fonts/arial.ttf", "C:/Windows/Fonts/arialbd.ttf"),
-               ("/System/Library/Fonts/Supplemental/Arial.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf")]
+    """Örnek ödev gibi Times (serif). Windows'ta Times New Roman, yoksa Liberation/DejaVu Serif."""
+    adaylar = [("C:/Windows/Fonts/times.ttf", "C:/Windows/Fonts/timesbd.ttf", "C:/Windows/Fonts/timesi.ttf"),
+               ("/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
+                "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf",
+                "/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf"),
+               ("/System/Library/Fonts/Supplemental/Times New Roman.ttf",
+                "/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf",
+                "/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf"),
+               ("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf")]
     try:
         import matplotlib
         d = os.path.join(os.path.dirname(matplotlib.__file__), "mpl-data", "fonts", "ttf")
-        adaylar.insert(0, (os.path.join(d, "DejaVuSans.ttf"), os.path.join(d, "DejaVuSans-Bold.ttf")))
+        adaylar.append((os.path.join(d, "DejaVuSerif.ttf"), os.path.join(d, "DejaVuSerif-Bold.ttf"),
+                        os.path.join(d, "DejaVuSerif-Italic.ttf")))
     except Exception:
         pass
-    for n, b in adaylar:
+    for n, b, i in adaylar:
         if os.path.exists(n) and os.path.exists(b):
             pdfmetrics.registerFont(TTFont("TR", n))
             pdfmetrics.registerFont(TTFont("TR-B", b))
+            pdfmetrics.registerFont(TTFont("TR-I", i if os.path.exists(i) else n))
+            from reportlab.lib.fonts import addMapping
+            addMapping("TR", 0, 0, "TR"); addMapping("TR", 1, 0, "TR-B"); addMapping("TR", 0, 1, "TR-I"); addMapping("TR", 1, 1, "TR-B")
             return "TR", "TR-B"
-    return "Helvetica", "Helvetica-Bold"
+    return "Times-Roman", "Times-Bold"
 
 
 F, FB = font_kaydet()
 ss = getSampleStyleSheet()
-H1 = ParagraphStyle("h1", fontName=FB, fontSize=15, leading=19, textColor=colors.HexColor("#1f3a5f"), spaceAfter=6)
-H2 = ParagraphStyle("h2", fontName=FB, fontSize=11.5, leading=14, textColor=colors.HexColor("#1f3a5f"),
+H1 = ParagraphStyle("h1", fontName=FB, fontSize=14, leading=18, spaceBefore=6, spaceAfter=8)
+H2 = ParagraphStyle("h2", fontName=FB, fontSize=11.5, leading=14,
                     spaceBefore=4, spaceAfter=4)
-N = ParagraphStyle("n", fontName=F, fontSize=8.5, leading=11)
-K = ParagraphStyle("k", fontName=F, fontSize=7, leading=8.6, textColor=colors.HexColor("#555"))
+N = ParagraphStyle("n", fontName=F, fontSize=10.5, leading=14.5, alignment=4)
+NM = ParagraphStyle("nm", parent=N, fontName=F, alignment=1, fontSize=10.5)
+MAD = ParagraphStyle("mad", parent=N, leftIndent=16, bulletIndent=4, alignment=0, spaceAfter=1)
+K = ParagraphStyle("k", fontName=F, fontSize=8, leading=10)
 HD = ParagraphStyle("hd", fontName=FB, fontSize=6.2, leading=7.2, alignment=1)
 C = ParagraphStyle("c", fontName=F, fontSize=6.6, leading=7.8)
 
@@ -80,7 +106,7 @@ def f(x, n=0, bos=""):
 def tablo(veri, gen, font=6.8, baslik=1, renk="#1f3a5f", sag_bas=1, stil=()):
     t = Table(veri, colWidths=gen, repeatRows=baslik)
     st = [("FONT", (0, 0), (-1, -1), F, font), ("FONT", (0, 0), (-1, baslik - 1), FB, font),
-          ("BACKGROUND", (0, 0), (-1, baslik - 1), colors.HexColor("#e8eef5")),
+          ("BACKGROUND", (0, 0), (-1, baslik - 1), colors.HexColor("#d9d9d9")),
           ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#8795a6")),
           ("ALIGN", (sag_bas, baslik), (-1, -1), "RIGHT"), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
           ("TOPPADDING", (0, 0), (-1, -1), 1.2), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.2),
@@ -294,9 +320,10 @@ class Dikey(Flowable):
         c.restoreState()
 
 
-KIRMIZI = colors.HexColor("#c62828")
-MOR = colors.HexColor("#7e57c2")
-MAVI = colors.HexColor("#1565c0")
+KIRMIZI = colors.black
+MOR = colors.HexColor("#555555")
+MAVI = colors.black
+GRI = colors.HexColor("#d9d9d9")
 CIZGI = colors.black
 
 
@@ -328,122 +355,128 @@ def ayni_odalar(S):
 
 
 # ------------------------------------------------------------------ ISI KAYBI CETVELİ (s.289, 295, 311-315)
-def isi_kaybi_cetveli(S, el):
+def cetvel_basligi(S, kat, sayfa):
     pr, mt = S["proje"], S["meta"]
     rj = pr.get("rejim_C", [90, 70])
-    g = [0.055, 0.035, 0.045, 0.055, 0.055, 0.06, 0.035, 0.055, 0.06, 0.065, 0.05, 0.065, 0.06, 0.06, 0.06,
-         0.06, 0.075]
-    gen = [GEN * x / sum(g) for x in g]
-    VH = 70
-    dikey = ["İşaret", "Yön", "Kalınlık", "Uzunluk", "Yük/Genişlik", "Toplam Alan", "Miktar", "Çıkarılan Alan",
-             "Hesaba giren alan", "U toplam ısı geçiş\nKatsayısı", "ΔT Sıcaklık farkı", "q₀ Zamsız Isı\nKaybı",
-             "ZD Birleştirilmiş\nartırım katsayısı", "ZH Yön artırım\nkatsayısı", "ZW Kat Yükseklik\nartırımı",
-             "Z Toplam artırım\nkatsayısı", "Qh Toplam Isı\nİhtiyacı"]
+    VH = 62
+    dikey = ["İşaret", "Yön", "Kalınlık", "Uzunluk", "Yük./Genişlik", "Toplam alan", "Miktar", "Çıkarılan alan",
+             "Hesaba giren\nalan", "U toplam ısı\ngeçiş kats.", "ΔT sıcaklık\nfarkı", "q0 zamsız ısı\nkaybı",
+             "ZD birleş.\nartırım", "ZH yön\nartırımı", "ZW kat yük.\nartırımı", "Z toplam\nartırım",
+             "Qh toplam ısı\nihtiyacı"]
     birim = ["", "", "cm", "m", "m", "m²", "Ad", "m²", "m²", "W/m²K", "°C", "W", "%", "%", "%", "1+%", "W"]
-    birlestir = pr.get("ayni_odalari_birlestir", True)
-    if birlestir:
-        gruplar = ayni_odalar(S)
-        sayfalar = [("TÜM KATLAR", gruplar)]
+    r0 = [f"Ada no: {pr.get('ada') or '–'}", "", "", f"Parsel no: {pr.get('parsel') or '–'}", "", "", "", "",
+          f"Proje dış sıcaklığı: {f(mt['td'])} °C{' (R)' if mt['ruzgarli'] else ''}", "", "", "", "", "",
+          f"Tesisin cinsi: {rj[0]}/{rj[1]} °C", "", ""]
+    r1 = [f"Yapının özelliği: {pr.get('yapi', 'Betonarme')}", "", "", "ISI KAYBI HESABI", "", "", "", "", "", "", "",
+          "", "", "", f"Sayfa: {sayfa}", "", ""]
+    yer = " / ".join(x for x in (pr.get("ilce"), pr.get("il")) if x)
+    r2 = [f"Tesisin adı: {bina_adi(S)}" + (f" – {yer}" if yer else ""), "", "", "", "", "", "", "", f"Kat: {kat}",
+          "", "", "", "", "", f"Tarih: {ogrenci(S).get('teslim_tarihi', '')}", "", ""]
+    r3 = [str(i) for i in range(1, 18)]
+    r4 = ["Yapı Bileşeni", "", "", "", "Alan Hesabı", "", "", "", "", "Isı Kaybı Hesabı", "", "", "Zamlar", "", "", "", ""]
+    r5 = [Dikey(t, 6.6, yukseklik=VH) for t in dikey]
+    st = [("SPAN", (0, 0), (2, 0)), ("SPAN", (3, 0), (7, 0)), ("SPAN", (8, 0), (13, 0)), ("SPAN", (14, 0), (16, 0)),
+          ("SPAN", (0, 1), (2, 1)), ("SPAN", (3, 1), (13, 1)), ("SPAN", (14, 1), (16, 1)),
+          ("SPAN", (0, 2), (7, 2)), ("SPAN", (8, 2), (13, 2)), ("SPAN", (14, 2), (16, 2)),
+          ("SPAN", (0, 4), (3, 4)), ("SPAN", (4, 4), (8, 4)), ("SPAN", (9, 4), (11, 4)), ("SPAN", (12, 4), (15, 4)),
+          ("FONT", (3, 1), (13, 1), FB, 11), ("ALIGN", (3, 1), (13, 1), "CENTER"), ("FONT", (8, 2), (13, 2), FB, 7.5),
+          ("ALIGN", (0, 3), (-1, 5), "CENTER"), ("FONT", (0, 4), (-1, 4), FB, 7.6), ("VALIGN", (0, 5), (-1, 5), "BOTTOM"),
+          ("FONT", (0, 5), (-1, 5), F, 6.5), ("LINEBELOW", (0, 5), (-1, 5), 0.9, CIZGI),
+          ("BACKGROUND", (12, 3), (16, 5), GRI)]
+    return [r0, r1, r2, r3, r4, r5, birim], st
+
+
+def oda_blogu(m, rows, st, ayni_ile=None):
+    i0 = len(rows)
+    ek = f"   ({m['daire']})" if m.get("daire") else ""
+    rows.append([f"{m['no']}    +{m['ti']} °C    {ad_goster(m['ad'])}{ek}"] + [""] * 16)
+    st += [("SPAN", (0, i0), (-1, i0)), ("FONT", (0, i0), (-1, i0), FB, 7.6), ("ALIGN", (0, i0), (-1, i0), "LEFT")]
+    if ayni_ile:
+        i = len(rows)
+        rows.append([f"{ayni_ile['no']} nolu mahal ile aynıdır (yüzeyler, sıcaklık farkları ve artırımlar aynı; "
+                     f"bkz. {ayni_ile['kat']} cetveli)."] + [""] * 14 + ["QT =", f(m["QT_W"])])
+        st += [("SPAN", (0, i), (14, i)), ("ALIGN", (0, i), (14, i), "LEFT"), ("FONT", (0, i), (14, i), "TR-I" if F == "TR" else F, 7.2),
+               ("FONT", (15, i), (16, i), FB, 7.6), ("LINEBELOW", (0, i), (-1, i), 0.9, CIZGI)]
+        return
+    for s_ in m["satirlar"]:
+        rows.append([s_["isaret"], s_["yon"], s_["kalinlik_cm"], f(s_["uzunluk_m"], 2), f(s_["yukseklik_m"], 2),
+                     f(s_["toplam_alan_m2"], 2), s_["miktar"], f(s_["cikarilan_m2"], 2), f(s_["A_m2"], 2),
+                     f(s_["U"], 2), f(s_["dT"]), f(s_["q0_W"]), "", "", "", "", ""])
+    i = len(rows)
+    rows.append([""] * 10 + ["Σq0", f(m["q0_W"]), f(m["ZD"]), f(m["ZH"]), f(m["ZW"]), f(m["Z"], 2), f(m["Qh_W"])])
+    st += [("FONT", (10, i), (16, i), FB, 7.2), ("BACKGROUND", (12, i), (15, i), GRI)]
+    sz = m["sizinti"] or {}
+    i1 = len(rows)
+    if sz:
+        txt = (f"İnfiltrasyon kaybı: Qs = Σ(a·l)·R·H·ΔT·Ze     a = {f(sz.get('a'), 1)}   l = {f(sz.get('l_m'), 2)} m   "
+               f"R = {f(sz.get('R'), 1)}   H = {f(sz.get('H'), 2)}   ΔT = {f(sz.get('dT'))}   Ze = {f(sz.get('Ze'), 1)}"
+               + ("   (iç kapıdan)" if sz.get("yol") == "iç kapı" else ""))
     else:
-        sayfalar = [(k["ad"], [[m] for m in S["mahaller"] if m["kat"] == k["ad"]]) for k in S["katlar"]]
-    for sayfa, (kat, gruplar) in enumerate(sayfalar, 1):
-        ms = [g[0] for g in gruplar]
+        txt = "İnfiltrasyon kaybı: dışa açılan pencere / kapı yok"
+    rows.append([txt] + [""] * 14 + ["Qs =", f(m["Qs_W"])])
+    D = m.get("D", 0)
+    rows.append([f"D = {f(D, 3)} W/m²K  →  ZD = %{f(m['ZD'])}"] + [""] * 14 + ["", ""])
+    rows.append([""] * 12 + ["Toplam ısı kaybı QT =", "", "", "", f(m["QT_W"])])
+    st += [("SPAN", (0, i1), (14, i1)), ("SPAN", (0, i1 + 1), (14, i1 + 1)), ("SPAN", (12, i1 + 2), (15, i1 + 2)),
+           ("ALIGN", (0, i1), (14, i1 + 1), "LEFT"), ("ALIGN", (12, i1 + 2), (15, i1 + 2), "RIGHT"),
+           ("FONT", (0, i1 + 1), (14, i1 + 1), F, 6.4), ("FONT", (15, i1), (16, i1), FB, 7.4),
+           ("FONT", (12, i1 + 2), (16, i1 + 2), FB, 7.8), ("LINEBELOW", (0, i1 + 2), (-1, i1 + 2), 0.9, CIZGI)]
+
+
+def isi_kaybi_cetveli(S, el, bolum=6):
+    pr = S["proje"]
+    g = [0.055, 0.04, 0.045, 0.055, 0.06, 0.06, 0.04, 0.06, 0.065, 0.065, 0.055, 0.065, 0.06, 0.06, 0.06, 0.055, 0.075]
+    gen = [GEN * x / sum(g) for x in g]
+    birlestir = pr.get("ayni_odalari_birlestir", True)
+    ref = {}
+    if birlestir:
+        for grp in ayni_odalar(S):
+            for m in grp[1:]:
+                ref[m["no"]] = grp[0]
+    yatay(el)
+    el.append(Paragraph(f"{bolum}. ISI KAYBI CETVELLERİ", H1))
+    el.append(Paragraph("Her katın ısı kaybı ders notundaki ısı kaybı cetveline yazılmıştır. Kısaltmalar: DD dış duvar, "
+                        "İD iç duvar, ÇCP çift camlı pencere, BK balkon kapısı, DK dış kapı, İK iç kapı, Dö döşeme, Ta tavan. "
+                        "Pencere ve kapı alanları bulundukları duvarın alanından çıkarılmıştır (8. sütun)."
+                        + (" Yüzeyleri, sıcaklık farkları ve artırımları birebir aynı olan mahaller bir kez hesaplanmış, "
+                           "diğerlerinde hangi mahalle aynı olduğu yazılmıştır." if birlestir else ""), N))
+    ilk = True
+    for sayfa, k in enumerate(S["katlar"], 1):
+        ms = [m for m in S["mahaller"] if m["kat"] == k["ad"]]
         if not ms:
             continue
-        el.append(PageBreak())
-        bos = [""] * 17
-        r0 = [f"Ada no: {pr.get('ada', '')}", "", "", f"Parsel no: {pr.get('parsel', '')}", "", "", "", "",
-              "Proje dış sıcaklığı:", "", "", f"{mt['td']} °C{' R' if mt['ruzgarli'] else ''}", "", "",
-              f"Tesisin Cinsi: {rj[0]}/{rj[1]} °C", "", ""]
-        r1 = ["Yapının özelliği:", "", "", "ISI KAYBI HESABI", "", "", "", "", "", "", "", "", "", "", "Sayfa", "", str(sayfa)]
-        r2 = [pr.get("yapi", "Betonarme"), "", "", f"Tesisin adı: {bina_adi(S)}", "", "", "", "", "", "", "", "",
-              "", "", "Kat", "", tr_ust(kat)]
-        r3 = [hazirlayan(S), "", "", pr.get("adres", ""), "", "", "", "", "", "", "", "", "", "", "Tarih", "", ogrenci(S).get("teslim_tarihi") or f"{date.today():%d.%m.%Y}"]
-        r4 = [str(i) for i in range(1, 18)]
-        r5 = ["Yapı Bileşeni", "", "", "", "Alan Hesabı", "", "", "", "", "Isı Kaybı Hesabı", "", "", "Zamlar", "", "", "", ""]
-        r6 = [Dikey(t, 6.8, yukseklik=VH) for t in dikey]
-        rows = [r0, r1, r2, r3, r4, r5, r6, birim, [kat if not birlestir else "Isı kaybı hesabı — aynı odalar bir kez hesaplanmıştır"] + [""] * 16]
-        st = form_stili() + [
-            ("SPAN", (0, 0), (2, 0)), ("SPAN", (3, 0), (7, 0)), ("SPAN", (8, 0), (10, 0)), ("SPAN", (11, 0), (13, 0)),
-            ("SPAN", (14, 0), (16, 0)), ("SPAN", (0, 1), (2, 1)), ("SPAN", (3, 1), (13, 1)), ("SPAN", (14, 1), (15, 1)),
-            ("SPAN", (0, 2), (2, 2)), ("SPAN", (3, 2), (13, 2)), ("SPAN", (14, 2), (15, 2)),
-            ("SPAN", (0, 3), (2, 3)), ("SPAN", (3, 3), (13, 3)), ("SPAN", (14, 3), (15, 3)),
-            ("FONT", (0, 3), (2, 3), FB, 6.6),
-            ("SPAN", (0, 5), (3, 5)), ("SPAN", (4, 5), (8, 5)), ("SPAN", (9, 5), (11, 5)), ("SPAN", (12, 5), (15, 5)),
-            ("SPAN", (0, 8), (-1, 8)),
-            ("FONT", (3, 1), (13, 1), FB, 10), ("ALIGN", (3, 1), (13, 3), "CENTER"),
-            ("FONT", (3, 2), (13, 3), F, 8), ("FONT", (11, 0), (13, 0), FB, 7.5),
-            ("ALIGN", (0, 4), (-1, 7), "CENTER"), ("FONT", (0, 4), (-1, 4), F, 7),
-            ("FONT", (0, 5), (-1, 5), FB, 7.5), ("VALIGN", (0, 6), (-1, 6), "BOTTOM"),
-            ("FONT", (0, 7), (-1, 7), F, 6.5), ("FONT", (0, 8), (-1, 8), FB, 8), ("ALIGN", (0, 8), (-1, 8), "CENTER"),
-            ("LINEBELOW", (0, 7), (-1, 7), 0.9, CIZGI), ("ALIGN", (2, 9), (-1, -1), "RIGHT")]
-        onceki_kat = None
-        for g in gruplar:
-            m = g[0]
-            if birlestir and m["kat"] != onceki_kat:
-                onceki_kat = m["kat"]
-                rows.append([tr_ust(m["kat"])] + [""] * 16)
-                st += [("SPAN", (0, len(rows) - 1), (-1, len(rows) - 1)), ("FONT", (0, len(rows) - 1), (-1, len(rows) - 1), FB, 7.8),
-                       ("ALIGN", (0, len(rows) - 1), (-1, len(rows) - 1), "CENTER"),
-                       ("BACKGROUND", (0, len(rows) - 1), (-1, len(rows) - 1), colors.HexColor("#eef2f7"))]
-            i0 = len(rows)
-            nolar = " = ".join(x["no"] for x in g)
-            ek = f"   ({len(g)} adet aynı mahal)" if len(g) > 1 else ""
-            rows.append([f"{nolar}   +{m['ti']} °C   {m['ad']}{ek}"] + [""] * 16)
-            st += [("SPAN", (0, i0), (-1, i0)), ("FONT", (0, i0), (-1, i0), FB, 7.3), ("ALIGN", (0, i0), (-1, i0), "LEFT")]
-            for s_ in m["satirlar"]:
-                rows.append([s_["isaret"], s_["yon"], s_["kalinlik_cm"], f(s_["uzunluk_m"], 2), f(s_["yukseklik_m"], 2),
-                             f(s_["toplam_alan_m2"], 2), s_["miktar"], f(s_["cikarilan_m2"], 1), f(s_["A_m2"], 1),
-                             f(s_["U"], 2), f(s_["dT"]), f(s_["q0_W"]), "", "", "", "", ""])
-                if s_["dT"] == 0:
-                    st += [("TEXTCOLOR", (0, len(rows) - 1), (11, len(rows) - 1), MOR),
-                           ("FONT", (0, len(rows) - 1), (11, len(rows) - 1), "Helvetica-Oblique" if F == "Helvetica" else F, 6.6)]
-            rows.append([""] * 11 + [f(m["q0_W"]), f(m["ZD"]), f(m["ZH"]), f(m["ZW"]), f(m["Z"], 2), f(m["Qh_W"])])
-            st += [("FONT", (16, len(rows) - 1), (16, len(rows) - 1), FB, 7.2)]
-            sz = m["sizinti"] or {}
-            i1 = len(rows)
-            rows.append(["", "", "İnfiltrasyon kaybı", "", "", "", "Qs = Σ a·l·R·H·ΔT·Ze", "", "", "", "", "", "", "", "",
-                         "Qs =", f(m["Qs_W"])])
-            rows.append(["", "", f"a = {f(sz.get('a'), 2, '-')}", "", f"R = {sz.get('R', '-')}", "",
-                         f"Ze = {sz.get('Ze', '-')}", "", f"l = {f(sz.get('l_m'), 2, '-')}", "", f"H = {sz.get('H', '-')}",
-                         "", f"ΔT = {f(sz.get('dT'), 0, '-')}", "", ("iç kapıdan" if sz.get("yol") == "iç kapı" else ""), "", ""])
-            rows.append([""] * 12 + ["Toplam Isı Kaybı", "", "", "QT =", f(m["QT_W"])])
-            st += [("SPAN", (2, i1), (5, i1)), ("SPAN", (6, i1), (14, i1)), ("SPAN", (2, i1 + 1), (3, i1 + 1)),
-                   ("SPAN", (4, i1 + 1), (5, i1 + 1)), ("SPAN", (6, i1 + 1), (7, i1 + 1)), ("SPAN", (8, i1 + 1), (9, i1 + 1)),
-                   ("SPAN", (10, i1 + 1), (11, i1 + 1)), ("SPAN", (12, i1 + 1), (13, i1 + 1)), ("SPAN", (14, i1 + 1), (16, i1 + 1)),
-                   ("SPAN", (12, i1 + 2), (14, i1 + 2)),
-                   ("ALIGN", (0, i1), (14, i1 + 1), "LEFT"), ("ALIGN", (6, i1), (14, i1), "CENTER"),
-                   ("ALIGN", (12, i1 + 2), (14, i1 + 2), "RIGHT"), ("FONT", (15, i1), (16, i1), FB, 7.2),
-                   ("FONT", (12, i1 + 2), (16, i1 + 2), FB, 7.4), ("TEXTCOLOR", (16, i1 + 2), (16, i1 + 2), KIRMIZI),
-                   ("INNERGRID", (0, i1), (14, i1 + 2), 0, colors.white), ("LINEABOVE", (0, i1), (-1, i1), 0.35, CIZGI),
-                   ("LINEBELOW", (0, i1 + 2), (-1, i1 + 2), 0.9, CIZGI)]
-        rows.append([f"{'Bina' if birlestir else kat} toplam ısı kaybı (aynı mahaller adet kadar)"] + [""] * 15
-                    + [f(sum(m["QT_W"] for g in gruplar for m in g))])
-        st += [("SPAN", (0, len(rows) - 1), (15, len(rows) - 1)), ("ALIGN", (0, len(rows) - 1), (15, len(rows) - 1), "RIGHT"),
-               ("FONT", (0, len(rows) - 1), (-1, len(rows) - 1), FB, 7.6), ("TEXTCOLOR", (16, len(rows) - 1), (16, len(rows) - 1), KIRMIZI)]
-        t = Table(rows, colWidths=gen, repeatRows=9)
+        if not ilk:
+            yatay(el)
+        ilk = False
+        el.append(Paragraph(f"{bolum}.{sayfa} {k['ad']}", H2))
+        rows, st = cetvel_basligi(S, k["ad"], sayfa)
+        st = form_stili(6.8) + st + [("ALIGN", (2, 7), (-1, -1), "RIGHT"), ("ALIGN", (0, 7), (1, -1), "CENTER")]
+        for m in ms:
+            oda_blogu(m, rows, st, ref.get(m["no"]))
+        i = len(rows)
+        rows.append([f"{k['ad']} toplam ısı kaybı  ΣQT ="] + [""] * 15 + [f(sum(m["QT_W"] for m in ms))])
+        st += [("SPAN", (0, i), (15, i)), ("ALIGN", (0, i), (15, i), "RIGHT"), ("FONT", (0, i), (-1, i), FB, 8.2)]
+        t = Table(rows, colWidths=gen, repeatRows=7)
         t.setStyle(TableStyle(st))
         el.append(t)
-        el.append(Paragraph("Mor (eğik) satırlar ΔT = 0 olan yüzeylerdir; D katsayısındaki A<sub>top</sub>'a dahildir.", K))
-    if birlestir:
-        el.append(PageBreak())
-        el.append(Paragraph("Mahal ısı kayıpları listesi", H2))
-        ref = {}
-        for g in ayni_odalar(S):
-            for m in g:
-                ref[m["no"]] = g[0]["no"]
-        rows = [["No", "Mahal", "Kat", "ti °C", "Alan m²", "Qh W", "Qs W", "QT W", "Cetvelde"]]
-        for k in S["katlar"]:
-            ks = [m for m in S["mahaller"] if m["kat"] == k["ad"]]
-            for m in ks:
-                rows.append([m["no"], m["ad"], m["kat"], m["ti"], f(m["alan_m2"], 1), f(m["Qh_W"]), f(m["Qs_W"]),
-                             f(m["QT_W"]), "" if ref[m["no"]] == m["no"] else f"= {ref[m['no']]}"])
-            rows.append(["", f"{k['ad']} toplamı", "", "", f(sum(m["alan_m2"] or 0 for m in ks), 1), "", "",
-                         f(sum(m["QT_W"] for m in ks)), ""])
-        rows.append(["", "BİNA TOPLAMI", "", "", f(S["ozet"]["alan_m2"], 1), "", "", f(S["ozet"]["QT_W"]), ""])
-        stl = [("FONT", (0, i), (-1, i), FB, 7) for i, r in enumerate(rows) if str(r[1]).endswith(("toplamı", "TOPLAMI"))]
-        el.append(tablo(rows, [GEN * x for x in (0.07, 0.22, 0.12, 0.06, 0.08, 0.09, 0.09, 0.09, 0.09)], font=7,
-                        sag_bas=3, stil=stl + [("TEXTCOLOR", (7, -1), (7, -1), KIRMIZI)]))
+    # bina özeti
+    el.append(Spacer(1, 10))
+    el.append(Paragraph(f"{bolum}.{len(S['katlar']) + 1} Bina ısı kaybı özeti", H2))
+    rows = [["Kat", "Oda sayısı", "ΣQh (W)", "ΣQs (W)", "ΣQT (W)"]]
+    for k in S["katlar"]:
+        ks = [m for m in S["mahaller"] if m["kat"] == k["ad"]]
+        rows.append([k["ad"], len(ks), f(sum(m["Qh_W"] for m in ks)), f(sum(m["Qs_W"] for m in ks)),
+                     f(sum(m["QT_W"] for m in ks))])
+    rows.append(["TOPLAM", len(S["mahaller"]), f(sum(m["Qh_W"] for m in S["mahaller"])),
+                 f(sum(m["Qs_W"] for m in S["mahaller"])), f(S["ozet"]["QT_W"])])
+    el.append(tablo(rows, [GEN * 0.18] + [GEN * 0.14] * 4, font=9, sag_bas=1,
+                    stil=[("FONT", (0, -1), (-1, -1), FB, 9), ("ALIGN", (1, 1), (1, -1), "CENTER")]))
+    kt = S["ozet"]["kat_toplamlari"]
+    enb = max(kt, key=kt.get)
+    neden = "üstünde çatı / çatı arası olduğu ve kat yükseklik artırımı (ZW) en fazla olduğu için" if enb == S["katlar"][-1]["ad"] \
+        else ("altında toprak / ısıtılmayan bodrum olduğu için" if enb == S["katlar"][0]["ad"] else "")
+    el.append(Spacer(1, 4))
+    el.append(Paragraph(f"En büyük ısı kaybı {enb} katındadır ({f(kt[enb])} W)" + (f"; {neden}." if neden else "."), N))
 
 
 # ------------------------------------------------------------------ RADYATÖR VE DONANIM ÇİZELGESİ (s.317, 319)
@@ -458,7 +491,8 @@ def radyator_cizelgesi(S, el):
         rs = [r for r in S["radyatorler"] if r["kat"] == kat]
         if not rs:
             continue
-        el.append(PageBreak())
+        yatay(el)
+        el.append(Paragraph(f"7.{sayfa} {kat}", H2))
         tip = rs[0]["tip"]
         rows = [["RADYATÖR VE DONANIM ÇİZELGESİ"] + [""] * 9 + [hazirlayan(S)] + [""] * 5 + ["SAYFA", "", "", str(sayfa), ""],
                 [tr_ust(bina_adi(S))] + [""] * 15 + ["KAT", "", "", tr_ust(kat), ""],
@@ -482,15 +516,15 @@ def radyator_cizelgesi(S, el):
         for c_ in list(range(0, 8)) + [12, 13, 14]:
             st.append(("SPAN", (c_, 4), (c_, 5)))
         st += [("FONT", (0, 0), (15, 0), FB, 10), ("ALIGN", (0, 0), (-1, 1), "CENTER"),
-               ("FONT", (0, 1), (15, 1), FB, 8.5), ("TEXTCOLOR", (0, 1), (15, 1), colors.HexColor("#6a1b9a")),
-               ("FONT", (16, 0), (-1, 1), FB, 8), ("TEXTCOLOR", (19, 0), (20, 1), colors.HexColor("#6a1b9a")),
+               ("FONT", (0, 1), (15, 1), FB, 8.5), ("TEXTCOLOR", (0, 1), (15, 1), colors.black),
+               ("FONT", (16, 0), (-1, 1), FB, 8), ("TEXTCOLOR", (19, 0), (20, 1), colors.black),
                ("FONT", (0, 2), (-1, 2), FB, 8), ("ALIGN", (0, 2), (-1, 5), "CENTER"), ("FONT", (0, 4), (-1, 5), FB, 7),
                ("VALIGN", (2, 4), (-1, 5), "BOTTOM"), ("FONT", (0, 6), (-1, 6), FB, 9),
-               ("TEXTCOLOR", (0, 6), (-1, 6), colors.HexColor("#6a1b9a")), ("LINEBELOW", (0, 5), (-1, 5), 0.9, CIZGI)]
+               ("TEXTCOLOR", (0, 6), (-1, 6), colors.black), ("LINEBELOW", (0, 5), (-1, 5), 0.9, CIZGI)]
         for r in rs:
             m = mah[r["mahal"]]
             col = {"1/2\"": 15, "3/4\"": 16, "1\"": 17}.get(r.get("baglanti_boru", "1/2\""), 15)
-            satir = [r["etiket"], m["ad"][:22], r["ti"], f(m["hacim_m3"]), f(r["Q_W"]), f(r["birim_verim_W_m2"], 1),
+            satir = [r["etiket"], ad_goster(m["ad"])[:24], r["ti"], f(m["hacim_m3"]), f(r["Q_W"]), f(r["birim_verim_W_m2"], 1),
                      f(r["yuzey_m2"], 2), f(r["isi_gucu_W"]), f(r["W_dilim"]), r["dilim"], r["genislik_mm"],
                      r["yukseklik_mm"], 1, r["konsol"], r["kelepce"], "", "", "", "", "", ""]
             satir[col] = r["musluk"]
@@ -510,21 +544,15 @@ def radyator_cizelgesi(S, el):
             top[c_] = sum(v) if v else ""
         rows.append(top)
         rows.append(["Mavi renkler katalogdan alınan veriler."] + [""] * 20)
-        st += [("FONT", (0, n0), (-1, -1), FB, 7.2), ("TEXTCOLOR", (2, n0), (7, -2), colors.HexColor("#6a1b9a")),
-               ("TEXTCOLOR", (0, n0), (1, -2), colors.HexColor("#6a1b9a")),
-               ("TEXTCOLOR", (8, n0), (11, -3), MAVI), ("TEXTCOLOR", (12, n0), (-1, -3), colors.HexColor("#6a1b9a")),
+        st += [("FONT", (0, n0), (-1, -1), FB, 7.2), ("TEXTCOLOR", (2, n0), (7, -2), colors.black),
+               ("TEXTCOLOR", (0, n0), (1, -2), colors.black),
+               ("TEXTCOLOR", (8, n0), (11, -3), MAVI), ("TEXTCOLOR", (12, n0), (-1, -3), colors.black),
                ("ALIGN", (2, n0), (-1, -2), "RIGHT"), ("ALIGN", (12, n0), (-1, -2), "CENTER"),
                ("TEXTCOLOR", (0, -2), (-1, -2), KIRMIZI), ("SPAN", (0, -1), (-1, -1)),
                ("FONT", (0, -1), (-1, -1), F, 7), ("TEXTCOLOR", (0, -1), (-1, -1), MAVI)]
         t = Table(rows, colWidths=gen, repeatRows=7)
         t.setStyle(TableStyle(st))
         el.append(t)
-    kz = S["kazan"]
-    el.append(Spacer(1, 8))
-    el.append(Paragraph("Kazan kapasitesi tespiti", H2))
-    el.append(Paragraph(f"Q<sub>K</sub> = Q<sub>h</sub>·(1 + Z<sub>R</sub>) = {f(kz['Qh_isiticilar_W'])} × "
-                        f"(1 + {kz['ZR']}) = <b>{f(kz['QK_W'])} W</b> = {f(kz['QK_W'] / 1000, 1)} kW "
-                        f"({f(kz['QK_kcal_h'])} kcal/h)  — Q<sub>h</sub>: bütün ısıtıcıların ısıl gücü, Z<sub>R</sub>: Tablo 2", N))
 
 
 # ------------------------------------------------------------------ BORU ÇAPI HESABI ÇİZELGESİ (s.334)
@@ -532,7 +560,7 @@ def boru_cizelgesi(S, el):
     B, pm, pr = S["boru"], S["pompa"], S["proje"]
     if not B:
         return
-    el.append(PageBreak())
+    yatay(el)
     harf = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "K", "L", "M", "N", "O", "P", "Q", "R", "S"]
     g = [0.05, 0.075, 0.075, 0.06, 0.055, 0.05, 0.06, 0.06, 0.045, 0.055, 0.05, 0.05, 0.06, 0.055, 0.045,
          0.055, 0.05, 0.05]
@@ -555,7 +583,7 @@ def boru_cizelgesi(S, el):
         ("SPAN", (4, 3), (9, 3)), ("SPAN", (10, 3), (15, 3)), ("SPAN", (16, 3), (17, 3)),
         ("SPAN", (0, 3), (0, 4)), ("SPAN", (1, 3), (1, 4)), ("SPAN", (2, 3), (2, 4)), ("SPAN", (3, 3), (3, 4)),
         ("FONT", (0, 0), (8, 0), FB, 10), ("FONT", (0, 1), (14, 1), FB, 8.5),
-        ("TEXTCOLOR", (0, 1), (14, 1), colors.HexColor("#6a1b9a")), ("FONT", (15, 0), (-1, 1), FB, 8),
+        ("TEXTCOLOR", (0, 1), (14, 1), colors.black), ("FONT", (15, 0), (-1, 1), FB, 8),
         ("ALIGN", (0, 0), (-1, 5), "CENTER"), ("FONT", (0, 2), (-1, 5), FB, 8), ("VALIGN", (0, 3), (3, 4), "BOTTOM"),
         ("FONT", (4, 4), (-1, 4), FB, 10), ("LINEBELOW", (0, 5), (-1, 5), 0.9, CIZGI)]
     for p in B["kritik_parcalar"]:
@@ -565,15 +593,15 @@ def boru_cizelgesi(S, el):
     rows.append([""] * 7 + ["+", "", "+"] + [""] * 8)
     rows.append([""] * 7 + [f(B["sum_LR"], 1), "+", f(B["sum_Z"], 1), "→", f(B["H_mmSS"], 1), "", "mmSS", "",
                             f"= {f(B['H_mmSS'] * 9.81 / 1000, 1)} kPa", "", ""])
-    st += [("FONT", (0, 6), (-1, n - 1), FB, 7.6), ("TEXTCOLOR", (0, 6), (0, n - 1), colors.HexColor("#6a1b9a")),
-           ("TEXTCOLOR", (1, 6), (1, n - 1), colors.HexColor("#6a1b9a")), ("TEXTCOLOR", (4, 6), (6, n - 1), colors.HexColor("#8d6e00")),
-           ("TEXTCOLOR", (7, 6), (7, n - 1), colors.HexColor("#2e7d32")), ("TEXTCOLOR", (9, 6), (9, n - 1), colors.HexColor("#6a1b9a")),
+    st += [("FONT", (0, 6), (-1, n - 1), FB, 7.6), ("TEXTCOLOR", (0, 6), (0, n - 1), colors.black),
+           ("TEXTCOLOR", (1, 6), (1, n - 1), colors.black), ("TEXTCOLOR", (4, 6), (6, n - 1), colors.black),
+           ("TEXTCOLOR", (7, 6), (7, n - 1), colors.black), ("TEXTCOLOR", (9, 6), (9, n - 1), colors.black),
            ("ALIGN", (1, 6), (-1, -1), "RIGHT"), ("ALIGN", (4, 6), (4, n - 1), "LEFT"), ("ALIGN", (0, 6), (0, n - 1), "LEFT"),
            ("LINEABOVE", (7, n), (7, n), 0, colors.white), ("LINEBELOW", (7, n), (7, n), 1.4, CIZGI),
            ("LINEBELOW", (9, n), (9, n), 1.4, CIZGI), ("FONT", (0, n), (-1, -1), FB, 9),
-           ("TEXTCOLOR", (7, -1), (9, -1), KIRMIZI), ("BACKGROUND", (11, -1), (12, -1), colors.HexColor("#fff59d")),
-           ("SPAN", (11, -1), (12, -1)), ("SPAN", (13, -1), (14, -1)), ("BACKGROUND", (13, -1), (14, -1), colors.HexColor("#ffb74d")),
-           ("SPAN", (15, -1), (17, -1)), ("BACKGROUND", (15, -1), (17, -1), colors.HexColor("#e6ee9c")),
+           ("TEXTCOLOR", (7, -1), (9, -1), KIRMIZI), ("BACKGROUND", (11, -1), (12, -1), GRI),
+           ("SPAN", (11, -1), (12, -1)), ("SPAN", (13, -1), (14, -1)), ("BACKGROUND", (13, -1), (14, -1), GRI),
+           ("SPAN", (15, -1), (17, -1)), ("BACKGROUND", (15, -1), (17, -1), GRI),
            ("ALIGN", (7, n), (-1, -1), "CENTER")]
     t = Table(rows, colWidths=gen, repeatRows=6)
     t.setStyle(TableStyle(st))
@@ -591,11 +619,22 @@ def boru_cizelgesi(S, el):
         f"<b>Pompa debisi:</b> V<sub>p</sub> = 3,6·Q<sub>k</sub>/(C·g·(T<sub>g</sub>−T<sub>d</sub>)) = 3,6 × "
         f"{f(S['kazan']['QK_W'])} / (4,2 × 1000 × {pr.get('rejim_C', [90, 70])[0] - pr.get('rejim_C', [90, 70])[1]}) = "
         f"<b>{f(pm['Vp_m3_h'], 2)} m³/h</b>.", N))
+    # kolon yükleri (örnek ödevdeki gibi)
+    el.append(Spacer(1, 6))
+    el.append(Paragraph("Kolonların yükleri", H2))
+    dip = {s_["kolon"]: s_["boru"] for s_ in B["segmentler"] if s_["tur"] == "kolon_dibi"}
+    rows = [["Kolon", "Beslediği radyatörler", "Toplam yük (W)", "Kolon dibi çapı"]]
+    for k in sorted({r["kolon"] for r in S["radyatorler"] if r["kolon"]}, key=lambda x: (len(x), x)):
+        rs = [r for r in S["radyatorler"] if r["kolon"] == k]
+        rows.append([k, Paragraph(", ".join(r["etiket"] for r in rs), C), f(sum(r["Q_W"] for r in rs)), dip.get(k, "")])
+    el.append(tablo(rows, [GEN * x for x in (0.08, 0.6, 0.14, 0.14)], font=7.6, sag_bas=2,
+                    stil=[("ALIGN", (0, 1), (0, -1), "CENTER"), ("ALIGN", (3, 1), (3, -1), "CENTER")]))
+    el.append(Paragraph("Kolonların ara parçalarının çapları kolon şemasında yazılmıştır.", K))
     zeta_cizelgesi(S, el)
     boru_turleri(S, el)
 
     # tüm boru parçaları
-    el.append(PageBreak())
+    yatay(el)
     el.append(Paragraph("Tesisatın tüm boru parçaları (kolon şemasındaki yük - çap etiketleri)", H2))
     tur = {"kazan": "Kazan", "ana": "Ana hat", "kolon_dibi": "Kolon dibi", "kolon": "Kolon", "bag": "Radyatör bağl."}
     rows = [["Hat", "Tür", "Isı miktarı W", "L (tek yön) m", "Boru", "W m/s", "R mmSS/m", "Kritik parça"]]
@@ -622,7 +661,7 @@ def boru_turleri(S, el):
         a["L"] += s_["L1_m"]
         a["adet"] += 1
     sira = [b["ad"] for b in tablo_["borular"] if b["ad"] in top]
-    el.append(PageBreak())
+    yatay(el)
     rows = [["BORU TÜRLERİ ÇİZELGESİ"] + [""] * 8 + ["SAYFA", "1"],
             [f"{tr_ust(bina_adi(S))}   —   {hazirlayan(S)}"] + [""] * 8 + ["KAT", "Tümü"],
             ["Sıra", "Boru cinsi", "Norm", "Anma çapı", "İç çap\nmm", "Kullanıldığı yer", "Gidiş\nm", "Dönüş\nm",
@@ -640,7 +679,7 @@ def boru_turleri(S, el):
     g = [0.04, 0.2, 0.08, 0.09, 0.06, 0.2, 0.06, 0.06, 0.07, 0.07, 0.07]
     gen = [GEN * x / sum(g) for x in g]
     st = form_stili(7.6) + [("SPAN", (0, 0), (8, 0)), ("SPAN", (0, 1), (8, 1)), ("FONT", (0, 0), (8, 0), FB, 11),
-                            ("FONT", (0, 1), (8, 1), FB, 8.5), ("TEXTCOLOR", (0, 1), (8, 1), colors.HexColor("#6a1b9a")),
+                            ("FONT", (0, 1), (8, 1), FB, 8.5), ("TEXTCOLOR", (0, 1), (8, 1), colors.black),
                             ("ALIGN", (0, 0), (-1, 2), "CENTER"), ("FONT", (0, 2), (-1, 2), FB, 7.4),
                             ("FONT", (9, 0), (-1, 1), FB, 8), ("LINEBELOW", (0, 2), (-1, 2), 0.9, CIZGI),
                             ("ALIGN", (6, 3), (-1, -1), "RIGHT"), ("ALIGN", (0, 3), (0, -1), "CENTER"),
@@ -697,7 +736,7 @@ ZETA_AD = ["Kazan veya Radyatör", "Kolektör giriş veya çıkış", "Pantolon 
 def zeta_cizelgesi(S, el):
     B = S["boru"]
     Z = json.loads((Path(__file__).resolve().parent.parent / "veri" / "boru_tablosu.json").read_text(encoding="utf-8"))["zeta"]
-    el.append(PageBreak())
+    yatay(el)
     VH = 78
     rows = [["ζ DEĞERLERİNİ HESAPLAMA ÇİZELGESİ"] + [""] * 19 + ["Sayfa", ""],
             [hazirlayan(S)] + [""] * 19 + ["Kat", "Kritik"],
@@ -743,6 +782,414 @@ def zeta_cizelgesi(S, el):
                         "Çapa bağlı sütunlarda değer, parçanın boru çapı satırından alınmıştır.", K))
 
 
+# ------------------------------------------------------------------ sayfa yönü
+DIKEY_GEN = A4[0] - 2 * 22 * mm
+
+
+def yatay(el):
+    el.append(NextPageTemplate("yatay"))
+    el.append(PageBreak())
+
+
+def dikey(el):
+    el.append(NextPageTemplate("dikey"))
+    el.append(PageBreak())
+
+
+def madde(el, metin):
+    el.append(Paragraph(metin, MAD, bulletText="–"))
+
+
+def dtablo(rows, oran, font=9.5, sag_bas=1, stil=()):
+    """Dikey sayfa için sade tablo (örnek ödevdeki gibi)."""
+    t = Table(rows, colWidths=[DIKEY_GEN * x for x in oran], repeatRows=1, hAlign="CENTER")
+    t.setStyle(TableStyle([("FONT", (0, 0), (-1, -1), F, font), ("FONT", (0, 0), (-1, 0), FB, font),
+                           ("BACKGROUND", (0, 0), (-1, 0), GRI), ("GRID", (0, 0), (-1, -1), 0.4, colors.black),
+                           ("ALIGN", (sag_bas, 1), (-1, -1), "RIGHT"), ("ALIGN", (0, 0), (-1, 0), "CENTER"),
+                           ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 2),
+                           ("BOTTOMPADDING", (0, 0), (-1, -1), 2)] + list(stil)))
+    return t
+
+
+def formul(el, metin):
+    el.append(Paragraph(f"<i>{metin}</i>", NM))
+    el.append(Spacer(1, 3))
+
+
+# ------------------------------------------------------------------ ödev metin bölümleri (örnek ödev düzeni)
+BOLUMLER = ["Giriş", "Proje Bilgileri ve Kabuller", "Mahal Listesi", "Yapı Elemanlarının U Değerleri",
+            "Örnek Isı Kaybı Hesabı", "Isı Kaybı Cetvelleri", "Radyatör Seçimi ve Radyatör Çizelgeleri",
+            "Kazan Kapasitesi", "Sirkülasyon Pompası", "Kapalı Genleşme Deposu", "Boru Çapı Hesabı",
+            "Baca ve Kazan Dairesi", "Projeler (Kat Planları ve Kolon Şeması)", "Sonuç"]
+
+
+def icindekiler(S, el, ornek_no):
+    el.append(Paragraph("İÇİNDEKİLER", H1))
+    for i, b in enumerate(BOLUMLER, 1):
+        if b == "Örnek Isı Kaybı Hesabı":
+            b = f"{b} ({ornek_no} Nolu Oda)"
+        if b == "Isı Kaybı Cetvelleri":
+            b = f"{b} ({S['katlar'][0]['ad']} – {S['katlar'][-1]['ad']})"
+        el.append(Paragraph(f"{i}. {b}", ParagraphStyle("ic", parent=N, fontSize=11.5, leading=19)))
+
+
+def kat_oturumu(S):
+    G = S.get("geometri")
+    if not G:
+        return None
+    z = S["katlar"][0]["ad"]
+    xs, ys = [], []
+    for no, poly in G["poligon"].items():
+        if G["mahal_kat"].get(no) == z:
+            xs += [p[0] for p in poly]
+            ys += [p[1] for p in poly]
+    if not xs:
+        return None
+    return max(xs) - min(xs), max(ys) - min(ys)
+
+
+def giris_bilgiler(S, el):
+    pr, mt, o = S["proje"], S["meta"], ogrenci(S)
+    yer = " ".join(x for x in (pr.get("il"), pr.get("ilce")) if x)
+    el.append(Paragraph("1. GİRİŞ", H1))
+    yer_ek = (yer + "'da") if yer else ""
+    el.append(Paragraph(
+        f"Bu ödevde {yer_ek} yapılacak {bina_adi(S)} yapısının sıcak sulu kalorifer tesisatı "
+        "projelendirilmiştir. Binanın mimari projesi kullanılarak önce her odanın ısı kaybı hesaplanmış, sonra bu ısı "
+        "kaybını karşılayacak radyatörler seçilmiştir. Daha sonra kazan kapasitesi, pompa, genleşme deposu, baca ve "
+        "kritik devrenin boru çapları bulunmuştur. Hesaplarda "
+        f"{o.get('ders_kodu', '')} {o.get('ders', '')} ders notlarındaki yöntem, formüller ve tablolar kullanılmıştır.", N))
+    el.append(Spacer(1, 8))
+    el.append(Paragraph("2. PROJE BİLGİLERİ VE KABULLER", H1))
+    el.append(Paragraph("2.1 Bina bilgileri", H2))
+    katlar = S["katlar"]
+    kat_duzen = ("Bodrum + " if S.get("kazan_dairesi") else "") + "Zemin" + (f" + {len(katlar) - 1} normal kat" if len(katlar) > 1 else "")
+    hs = sorted({k["yukseklik_m"] for k in katlar})
+    yuk = f"{f(hs[0], 2)} m" if len(hs) == 1 else ", ".join(f"{k['ad']} {f(k['yukseklik_m'], 2)} m" for k in katlar)
+    rows = [["Bilgi", "Değer"], ["Binanın adı", bina_adi(S)],
+            ["Binanın kullanımı", pr.get("kullanim") or mt["bina_tipi"].capitalize()],
+            ["Yeri", " / ".join(x for x in (pr.get("ilce"), pr.get("il")) if x) or "-"],
+            ["Kat düzeni", kat_duzen]]
+    ko = kat_oturumu(S)
+    if ko:
+        rows.append(["Kat oturumu", f"{f(ko[0], 2)} m × {f(ko[1], 2)} m (yaklaşık {f(ko[0] * ko[1])} m²)"])
+    rows += [["Kat yüksekliği", yuk], ["Isıtılan alan", f"{f(S['ozet']['alan_m2'], 1)} m²"],
+             ["Mahal sayısı", f"{len(S['mahaller'])} ısıtılan, {len(S.get('isitilmayan_mahaller', []))} ısıtılmayan"],
+             ["Yapı", pr.get("yapi", "Betonarme")]]
+    kb = S.get("kazan_dairesi")
+    if kb:
+        rows.append(["Kazan dairesi", f"Bodrum katta, {f(kb['daire_m'][0], 2)} × {f(kb['daire_m'][1], 2)} m "
+                                       f"({f(kb['daire_m'][0] * kb['daire_m'][1], 2)} m²)"])
+    el.append(dtablo(rows, [0.32, 0.68], sag_bas=9, stil=[("ALIGN", (0, 1), (0, -1), "CENTER")]))
+    el.append(Spacer(1, 6))
+    el.append(Paragraph("2.2 Hesap kabulleri", H2))
+    il = pr.get("il") or "proje yeri"
+    madde(el, f"Proje dış sıcaklığı {il} için {f(mt['td'])} °C{' (rüzgârlı bölge)' if mt['ruzgarli'] else ''} alınmıştır (EK 3/1).")
+    tis = {}
+    for m in S["mahaller"]:
+        tis.setdefault(m["ti"], set()).add(tr_alt(ad_goster(m["ad"])))
+    ic = "; ".join(f"{', '.join(sorted(v))} {k} °C" for k, v in sorted(tis.items(), key=lambda x: -len(x[1])))
+    madde(el, f"İç sıcaklıklar: {ic} (EK 3/2).")
+    isz = S.get("isitilmayan_mahaller", [])
+    if isz:
+        adlar = sorted({tr_alt(ad_goster(m["ad"])) for m in isz})
+        liste = ", ".join(adlar)
+        madde(el, f"{tr_ust(liste[:1]) + liste[1:]} ısıtılmamaktadır; sıcaklıkları {f(isz[0]['ti'])} °C kabul edilmiştir.")
+    madde(el, "Aynı sıcaklıktaki mahaller arasındaki duvar ve döşemelerde ΔT = 0'dır. Bu satırlar cetvele yazılmış, "
+              "ısı kaybı 0 alınmıştır.")
+    madde(el, f"En üst kat tavanı dış havaya / çatı arasına, en alt kat döşemesi "
+              f"{f(pr.get('toprak_sicakligi_C', 5))} °C kabul edilen toprak / bodruma göre hesaplanmıştır.")
+    madde(el, f"Pencere doğraması: {mt['cerceve'].replace('_', ' ')} (a = {f(mt['a'], 1)} m³/mh, EK III-10). "
+              f"Yapı ısı özeliği H = {f(mt['H'], 2)} W·h/m³K ({'rüzgârlı' if mt['ruzgarli'] else 'normal'} bölge).")
+    rj = pr.get("rejim_C", [90, 70])
+    madde(el, f"Isıtma sistemi {rj[0]}/{rj[1]} °C sıcak sulu, pompalı, çift borulu ve kapalı genleşme depolu sistemdir. "
+              "Ana dağıtım boruları bodrum tavanından yapılmıştır (alttan dağıtmalı – alttan toplamalı).")
+    tipler = sorted({r["tip"] for r in S["radyatorler"]})
+    madde(el, f"Isıtıcı olarak döküm dilimli radyatör ({', '.join(tipler)}) seçilmiştir.")
+    madde(el, f"İşletme biçimi: {mt['isletme']}. işletme (Çizelge 7.8).")
+    el.append(Spacer(1, 6))
+    el.append(Paragraph("2.3 Oda numaralandırma düzeni", H2))
+    ornek = [m["no"] for m in S["mahaller"]][:3]
+    el.append(Paragraph("Odalara kat numarası + sıra numarası verilmiştir (zemin kat Z, diğer katlar kat numarası ile "
+                        f"başlar; örneğin {', '.join(ornek)} …). Normal katlarda odaların sırası aynıdır.", N))
+
+
+def mahal_listesi(S, el):
+    el.append(Paragraph("3. MAHAL LİSTESİ", H1))
+    el.append(Paragraph("Binadaki bütün mahaller katlarına göre aşağıda verilmiştir.", N))
+    isz = S.get("isitilmayan_mahaller", [])
+    for k in S["katlar"]:
+        ms = [m for m in S["mahaller"] if m["kat"] == k["ad"]]
+        rows = [["Oda No", "Mahal adı", "Alan (m²)", "Sıcaklık (°C)", "Durum"]]
+        for m in ms:
+            rows.append([m["no"], ad_goster(m["ad"]), f(m["alan_m2"], 2), m["ti"], m.get("radyator_durum", "Isıtılır")])
+        for m in isz:
+            if m["kat"] == k["ad"]:
+                rows.append([m["no"], ad_goster(m["ad"]), f(m.get("alan_m2"), 2), m["ti"], "Isıtılmaz"])
+        el.append(KeepTogether([Paragraph(k["ad"], H2), dtablo(rows, [0.11, 0.33, 0.13, 0.14, 0.29], font=9, sag_bas=2,
+                                                               stil=[("ALIGN", (0, 1), (0, -1), "CENTER"),
+                                                                     ("ALIGN", (3, 1), (3, -1), "CENTER"),
+                                                                     ("ALIGN", (4, 1), (4, -1), "LEFT")])]))
+
+
+def u_degerleri(S, el):
+    el.append(Paragraph("4. YAPI ELEMANLARININ U DEĞERLERİ", H1))
+    tanim = S.get("yapi_elemanlari_tanim") or {}
+    katmanli = {k: v for k, v in tanim.items() if isinstance(v, dict) and v.get("katmanlar")}
+    if katmanli:
+        el.append(Paragraph("Çok katmanlı yapı elemanlarının toplam ısı geçiş katsayısı aşağıdaki formülle bulunmuştur:", N))
+        formul(el, "1/U = R<sub>iç</sub> + d<sub>1</sub>/k<sub>1</sub> + d<sub>2</sub>/k<sub>2</sub> + … + d<sub>n</sub>/k<sub>n</sub> + R<sub>dış</sub>")
+        el.append(Paragraph("Burada d katman kalınlığı (m), k ısıl iletkenlik katsayısı (W/mK), R<sub>iç</sub> ve R<sub>dış</sub> "
+                            "yüzey dirençleridir (TS 825).", N))
+        for kod, v in katmanli.items():
+            rsi, rse = v.get("Rsi", 0.13), v.get("Rse", 0.04)
+            rows = [["Katman", "d (m)", "k (W/mK)", "d/k (m²K/W)"], ["Riç", "–", "–", f(rsi, 3)]]
+            top = rsi + rse
+            for kt in v["katmanlar"]:
+                r = kt["d"] / kt["k"]
+                top += r
+                rows.append([kt["ad"], f(kt["d"], 3), f(kt["k"], 3), f(r, 3)])
+            rows += [["Rdış", "–", "–", f(rse, 3)], ["Toplam (1/U)", "", "", f(top, 3)]]
+            el.append(KeepTogether([Paragraph(f"{kod} – {v.get('ad', '')}", H2),
+                                    dtablo(rows, [0.46, 0.16, 0.16, 0.2], font=9.5, stil=[("FONT", (0, -1), (-1, -1), FB, 9.5)]),
+                                    Spacer(1, 2), Paragraph(f"U = 1 / {f(top, 3)} = <b>{f(1 / top, 2)} W/m²K</b>", N)]))
+    kullanilan = {}
+    for m in S["mahaller"]:
+        for s_ in m["satirlar"]:
+            kullanilan.setdefault((s_["isaret"], s_["U"]), 0)
+            kullanilan[(s_["isaret"], s_["U"])] += 1
+    ad = {**{k: v.get("ad", k) for k, v in (S.get("yapi_elemanlari") or {}).items()}}
+    T = json.loads((Path(__file__).resolve().parent.parent / "veri" / "ts2164.json").read_text(encoding="utf-8"))
+    ad = {k: v.get("ad", k) for k, v in T["yapi_elemanlari"].items() if isinstance(v, dict)}
+    ad.update({k: v.get("ad", ad.get(k, k)) for k, v in tanim.items() if isinstance(v, dict)})
+    rows = [["İşaret", "Eleman", "U (W/m²K)"]]
+    for (isr, u) in sorted(kullanilan, key=lambda x: x[0]):
+        rows.append([isr, ad.get(isr, isr), f(u, 2)])
+    el.append(Paragraph("Hesapta kullanılan U değerleri", H2))
+    el.append(dtablo(rows, [0.15, 0.6, 0.2], sag_bas=2, stil=[("ALIGN", (0, 1), (0, -1), "CENTER")]))
+    if not katmanli:
+        el.append(Spacer(1, 3))
+        el.append(Paragraph("U değerleri projenin TS 825 ısı yalıtım hesabından alınmalıdır. Katman bilgisi verilirse "
+                            "(proje.json → yapi_elemanlari → katmanlar) hesap tablosu bu bölümde otomatik oluşturulur.", K))
+
+
+def ornek_oda(S):
+    adaylar = [m for m in S["mahaller"] if m.get("sizinti") and m["sizinti"].get("yol") == "dış açıklık"]
+    if len(S["katlar"]) > 1:
+        k1 = [m for m in adaylar if m["kat"] == S["katlar"][1]["ad"]]
+        adaylar = k1 or adaylar
+    return max(adaylar, key=lambda m: m["QT_W"]) if adaylar else S["mahaller"][0]
+
+
+def ornek_hesap(S, el, m):
+    mt = S["meta"]
+    el.append(Paragraph(f"5. ÖRNEK ISI KAYBI HESABI ({m['no']} NOLU ODA)", H1))
+    el.append(Paragraph(f"Hesabın nasıl yapıldığını göstermek için {m['kat']} {m['no']} nolu oda ({m['ad']}, "
+                        f"{f(m['alan_m2'], 2)} m², +{m['ti']} °C) adım adım hesaplanmıştır. Diğer odalar aynı yolla "
+                        "hesaplanıp cetvellere yazılmıştır.", N))
+    el.append(Paragraph("a) İletimle ısı kaybı", H2))
+    formul(el, "q<sub>0</sub> = A · U · ΔT")
+    for s_ in m["satirlar"]:
+        madde(el, f"{s_['isaret']} ({s_['yon'] or '-'}): A = {f(s_['A_m2'], 2)} m², U = {f(s_['U'], 2)}, "
+                  f"ΔT = {f(s_['dT'])} °C → q0 = {f(s_['A_m2'], 2)} × {f(s_['U'], 2)} × {f(s_['dT'])} = {f(s_['q0_W'])} W")
+    el.append(Paragraph(f"<b>Toplam zamsız ısı kaybı: Σq0 = {f(m['q0_W'])} W</b>", N))
+    el.append(Paragraph("b) Zamlar", H2))
+    madde(el, f"D = Σq0 / (A<sub>top</sub> · (T<sub>iç</sub> − T<sub>dış</sub>)) = {f(m['q0_W'])} / ({f(m['Atop_m2'], 2)} × "
+              f"{f(m['ti'] - mt['td'])}) = {f(m['D'], 3)} W/m²K → {mt['isletme']}. işletme → Z<sub>D</sub> = %{f(m['ZD'])}")
+    madde(el, f"Odanın dış cephe yönü {m.get('kose_yonu', '-')} → Z<sub>H</sub> = %{f(m['ZH'])} (EK III-8)")
+    madde(el, f"Bina {mt['kat_sayisi']} katlıdır; {m['kat']} binanın {m['kat_no']}. katıdır → Çizelge 7.9'dan Z<sub>W</sub> = %{f(m['ZW'])}")
+    madde(el, f"Z = 1 + ({f(m['ZD'])} + {f(m['ZH'])} + {f(m['ZW'])})/100 = {f(m['Z'], 2)}")
+    el.append(Paragraph(f"<b>Q<sub>h</sub> = Σq0 · Z = {f(m['q0_W'])} × {f(m['Z'], 2)} = {f(m['Qh_W'])} W</b>", N))
+    el.append(Paragraph("c) İnfiltrasyon (sızıntı) kaybı", H2))
+    formul(el, "Q<sub>s</sub> = Σ(a·l) · R · H · ΔT · Z<sub>e</sub>")
+    sz = m["sizinti"] or {}
+    acik = [s_ for s_ in m["satirlar"] if s_["isaret"] in ("ÇCP", "ÇP", "TP", "BK", "DK") and s_["dT"] > 0]
+    for s_ in acik:
+        madde(el, f"{s_['isaret']} ({s_['yon']}) {f(s_['uzunluk_m'], 2)} × {f(s_['yukseklik_m'], 2)} m")
+    madde(el, f"Σl = {f(sz.get('l_m'), 2)} m (açılan kenar boyu; bilinmeyen pencerede l = W·A, Çizelge 7.12), "
+              f"a = {f(sz.get('a'), 1)} m³/mh, R = {f(sz.get('R'), 1)}, H = {f(sz.get('H'), 2)} W·h/m³K, Z<sub>e</sub> = {f(sz.get('Ze'), 1)}")
+    el.append(Paragraph(f"<b>Q<sub>s</sub> = {f(sz.get('a'), 1)} × {f(sz.get('l_m'), 2)} × {f(sz.get('R'), 1)} × "
+                        f"{f(sz.get('H'), 2)} × {f(sz.get('dT'))} × {f(sz.get('Ze'), 1)} = {f(m['Qs_W'])} W</b>", N))
+    el.append(Paragraph("d) Toplam ısı kaybı", H2))
+    el.append(Paragraph(f"<b>Q<sub>T</sub> = Q<sub>h</sub> + Q<sub>s</sub> = {f(m['Qh_W'])} + {f(m['Qs_W'])} = {f(m['QT_W'])} W</b>", N))
+    if m.get("radyatorler"):
+        r = m["radyatorler"][0]
+        el.append(Paragraph("e) Radyatör", H2))
+        el.append(Paragraph(f"Döküm radyatörün ({r['tip']}) bir dilimi {m['ti']} °C'deki odada {f(r['W_dilim'])} W verir. "
+                            f"Dilim sayısı = {f(m['QT_W'])} / {f(r['W_dilim'])} = {f(m['QT_W'] / r['W_dilim'], 2)} → "
+                            f"<b>{sum(x['dilim'] for x in m['radyatorler'])} dilim</b> seçilir. Radyatör pencerenin altına konmuştur.", N))
+
+
+def radyator_giris(S, el):
+    el.append(Paragraph("7. RADYATÖR SEÇİMİ VE RADYATÖR ÇİZELGELERİ", H1))
+    K = json.loads((Path(__file__).resolve().parent.parent / "veri" / "radyator_katalog.json").read_text(encoding="utf-8"))
+    rs = S["radyatorler"]
+    tip = rs[0]["tip"] if rs else K["varsayilan_tip"]
+    kt = K["tipler"][tip]
+    el.append(Paragraph(f"Isıtıcı olarak döküm dilimli radyatör seçilmiştir ({kt['grup'].lower()} {tip}). Ders notundaki "
+                        "katalog değerleri (90/70 °C sistem):", N))
+    for ti in sorted({r["ti"] for r in rs}):
+        w = next(r["W_dilim"] for r in rs if r["ti"] == ti)
+        bv = next((r["birim_verim_W_m2"] for r in rs if r["ti"] == ti and r.get("birim_verim_W_m2")), None)
+        madde(el, f"{ti} °C oda için: {f(w)} W/dilim" + (f" (birim verim {f(bv, 1)} W/m²)" if bv else ""))
+    formul(el, "Dilim sayısı = Q<sub>T</sub> / (W/dilim) → bir üst tam sayıya yuvarlanır")
+    madde(el, "Radyatörler pencere altına konmuştur.")
+    madde(el, f"Ders notundaki kurala göre {K.get('radyator_konmaz_dilim', 2)} dilim veya daha az çıkan mahallere radyatör "
+              "konmaz; bu mahaller komşu odalardan ısınır.")
+    dn = K["donanim_grup_basina"]
+    madde(el, f"Her radyatöre {dn['musluk']} adet radyatör musluğu, {dn['rekor']} adet rekor, {dn['kelepce']} kelepçe ve "
+              f"{dn['konsol']} konsol ({dn.get('konsol_sinir_dilim', 12)} dilimden büyüklerde {dn.get('konsol_buyuk', 3)} konsol) konmuştur.")
+    madde(el, f"Toplam {len(rs)} adet radyatör, {sum(r['dilim'] for r in rs)} dilim.")
+
+
+def kazan_pompa_genlesme(S, el):
+    kz, ks, pm, pr = S["kazan"], S.get("kazan_secim") or {}, S.get("pompa") or {}, S["proje"]
+    kb = S.get("kazan_dairesi") or {}
+    el.append(Paragraph("8. KAZAN KAPASİTESİ", H1))
+    el.append(Paragraph("Sıvı ve gaz yakıtlı kazanlarda kazan kapasitesi aşağıdaki formülle bulunur:", N))
+    formul(el, "Q<sub>K</sub> = Q<sub>h</sub> · (1 + Z<sub>R</sub>)")
+    el.append(Paragraph(f"Q<sub>h</sub> radyatörlerin toplam ısıl gücüdür ({f(kz['Qh_isiticilar_W'])} W). Ana dağıtım boruları "
+                        f"ısıtılmayan bodrum tavanından yalıtımlı geçtiği için Tablo 2'den Z<sub>R</sub> = {f(kz['ZR'], 2)} alınmıştır.", N))
+    el.append(Paragraph(f"<b>Q<sub>K</sub> = {f(kz['Qh_isiticilar_W'])} × (1 + {f(kz['ZR'], 2)}) = {f(kz['QK_W'])} W ≈ "
+                        f"{f(kz['QK_W'] / 1000, 1)} kW ({f(kz['QK_kcal_h'])} kcal/h)</b>", N))
+    if ks:
+        el.append(Paragraph(f"Kazan ısıtma yüzeyi (TS 2165): A<sub>k</sub> = (Q<sub>h</sub> / k<sub>v</sub>) · (1 + Z<sub>R</sub>) = "
+                            f"({f(kz['Qh_isiticilar_W'])} / {f(ks['kv'])}) × {f(1 + kz['ZR'], 2)} = {f(ks['Ak_m2'], 2)} m² "
+                            f"(sıvı-gaz yakıtlı kazan için k<sub>v</sub> = {f(ks['kv'])} W/m²)", N))
+        yak = {"dogalgaz": "doğal gaz", "fuel_oil": "fuel-oil", "lpg": "LPG", "komur": "kömür", "kok": "kok", "odun": "odun"}
+        el.append(Paragraph(f"Piyasadan {ks['kazan_adedi']} adet {f(ks['secilen_kW'])} kW gücünde, {yak.get(kb.get('yakit'), kb.get('yakit', ''))} "
+                            "yakıtlı, üflemeli brülörlü sıcak su kazanı seçilmiştir. "
+                            + ("Kazanın gücü 100 kW'ın altında olduğu için tek kademeli brülör yeterlidir. "
+                               if ks['secilen_kW'] < 100 else "Kazan gücü 100 kW'ın üzerinde olduğu için iki kademeli / oransal brülör kullanılmalıdır. ")
+                            + "Kazan bodrum kattaki kazan dairesine konmuştur.", N))
+    if pm:
+        el.append(Paragraph("9. SİRKÜLASYON POMPASI", H1))
+        formul(el, "V<sub>p</sub> = 3,6 · Q<sub>K</sub> / (c · ρ · (T<sub>g</sub> − T<sub>d</sub>))")
+        rj = pr.get("rejim_C", [90, 70])
+        el.append(Paragraph(f"<b>V<sub>p</sub> = 3,6 × {f(kz['QK_W'])} / (4,2 × 1000 × ({rj[0]} − {rj[1]})) = {f(pm['Vp_m3_h'], 2)} m³/h</b>", N))
+        el.append(Paragraph(f"Pompa basıncı boru çapı hesabından (Bölüm 11) bulunmuştur: H<sub>p</sub> = Σ(L·R) + ΣZ + emniyet payı = "
+                            f"{f(S['boru']['sum_LR'], 1)} + {f(S['boru']['sum_Z'], 1)} + {f(pm['artirim_mmSS'])} = "
+                            f"{f(pm['Hp_mmSS'])} mmSS ≈ {f(pm['Hp_mSS'], 2)} mSS", N))
+        el.append(Paragraph(f"Bu değerlere göre {f(pm['Vp_m3_h'], 2)} m³/h debi ve {f(pm['Hp_mSS'], 2)} mSS basma yüksekliğinde "
+                            "frekans invertörlü bir sirkülasyon pompası seçilmiştir.", N))
+    if ks:
+        el.append(Paragraph("10. KAPALI GENLEŞME DEPOSU", H1))
+        el.append(Paragraph("Gaz / sıvı yakıtlı sistemde alev hemen kesilebildiği için kapalı genleşme deposu kullanılmıştır.", N))
+        formul(el, "V<sub>gk</sub> = (V<sub>d</sub> + V<sub>s</sub> · E) · (P<sub>tü</sub> + 1) / (P<sub>tü</sub> − P<sub>gö</sub>)")
+        el.append(Paragraph("Tesisattaki su miktarı (V<sub>s</sub>):", N))
+        rows = [["Kalem", "Su miktarı (lt)"],
+                [f"Radyatörler ({f(ks['radyator_yuzey_m2'], 2)} m² × {ks['radyator_lt_m2']} lt/m²)", f(ks["V_radyator_lt"])],
+                [f"Kazan ({f(ks['Ak_m2'], 2)} m² × {ks['kazan_lt_m2']} lt/m²)", f(ks["V_kazan_lt"])],
+                ["Borular (boru uzunlukları × iç kesit)", f(ks["V_boru_lt"])],
+                ["Toplam V<sub>s</sub>".replace("<sub>", "").replace("</sub>", ""), f(ks["Vs_lt"])]]
+        el.append(dtablo(rows, [0.7, 0.25], stil=[("FONT", (0, -1), (-1, -1), FB, 9.5)]))
+        el.append(Spacer(1, 3))
+        madde(el, f"V<sub>d</sub> = 0,005 · V<sub>s</sub> = 0,005 × {f(ks['Vs_lt'])} = {f(ks['Vd_lt'], 1)} lt")
+        madde(el, f"E = {f(ks['E'], 3)} (90 °C için genleşme oranı)")
+        madde(el, f"P<sub>tü</sub> = {f(ks['Ptu_bar'], 1)} bar (emniyet ventili açma basıncı)")
+        madde(el, f"P<sub>gö</sub> = {f(ks['Pgo_bar'], 2)} bar (depo üzerindeki statik basınç: kat sayısı × 2,8 m + kot farkı)")
+        el.append(Paragraph(f"<b>V<sub>gk</sub> = ({f(ks['Vd_lt'], 1)} + {f(ks['Vs_lt'])} × {f(ks['E'], 3)}) × ({f(ks['Ptu_bar'], 1)} + 1) / "
+                            f"({f(ks['Ptu_bar'], 1)} − {f(ks['Pgo_bar'], 2)}) = {f(ks['Vgk_lt'], 1)} lt → {f(ks['depo_lt'])} litrelik "
+                            "kapalı genleşme deposu seçilmiştir.</b>", N))
+
+
+def boru_giris(S, el):
+    B = S["boru"]
+    el.append(Paragraph("11. BORU ÇAPI HESABI", H1))
+    el.append(Paragraph(f"Kritik devre, pompadan yatay ve düşeyde en uzak radyatörün bulunduğu hattır. Bu binada kritik devre "
+                        f"{B['kritik_radyator']} nolu odanın radyatörüdür. Borular radyatörden kazana doğru numaralanmış, her "
+                        "parçanın uzunluğu gidiş + dönüş olarak alınmıştır.", N))
+    madde(el, "Su debisi: m = 3,6 · Q / (c · ΔT) (kg/h)")
+    madde(el, f"Boru çapı seçilirken R = {f(B['R_secim'], 1)} mmSS/m kabul edilmiş ve su hızı v ≤ 0,8 m/s olacak şekilde en küçük "
+              "çap seçilmiştir (Tablo Ek-8, DIN 2440 / DIN 2449).")
+    madde(el, "Özel dirençler: Z = Σζ · ρ·v²/2 (EK-6); ζ değerleri ders notundaki ζ çizelgesinden alınmıştır (bkz. ζ çizelgesi).")
+
+
+def baca_kazan_dairesi(S, el):
+    kb = S.get("kazan_dairesi")
+    if not kb:
+        return
+    el.append(Paragraph("12. BACA VE KAZAN DAİRESİ", H1))
+    el.append(Paragraph("12.1 Baca kesiti", H2))
+    el.append(Paragraph(f"Baca gazı debisi (s.105): ṁ = k · q<sub>k</sub> = {f(kb['k'], 2)} × {f(kb['kazan_kW'], 1)} = "
+                        f"{f(kb['m_g_s'], 1)} g/s ({f(kb['m_kg_h'], 1)} kg/h). Baca yüksekliği H = {f(kb['baca_H_m'], 1)} m.", N))
+    formul(el, "F = ṁ / (924 · H)        F = a · Q<sub>N</sub> / √H")
+    el.append(Paragraph(f"F<sub>1</sub> = {f(kb['m_kg_h'], 1)} / (924 × {f(kb['baca_H_m'], 1)}) = {f(kb['F1_cm2'])} cm²;  "
+                        f"F<sub>2</sub> = {f(kb['a'], 3)} × Q<sub>N</sub> / √{f(kb['baca_H_m'], 1)} = {f(kb['F2_cm2'])} cm². Büyük olan "
+                        f"alınmış ve en küçük kenar 20 cm şartıyla <b>{kb['baca_kenar_cm']} × {kb['baca_kenar_cm']} cm</b> baca seçilmiştir.", N))
+    el.append(Paragraph("12.2 Kazan dairesi", H2))
+    madde(el, f"Kazan kenarı duvardan en az 70 cm, kazan önünde brülör için 1,00 m bırakılmıştır (s.52).")
+    madde(el, f"Kazan dairesi {f(kb['daire_m'][0], 2)} × {f(kb['daire_m'][1], 2)} m, h = {f(kb['daire_m'][2], 2)} m; "
+              f"hacim {f(kb['daire_hacim_m3'], 1)} m³ (en az 8 m³, s.40).")
+    madde(el, f"Temiz hava bacası {kb['temiz_hava_cm']} × {kb['temiz_hava_cm']} cm (baca kesitinin en az %50'si), pis hava bacası "
+              f"{kb['pis_hava_cm']} × {kb['pis_hava_cm']} cm (en az %20'si) (s.52).")
+    madde(el, "Kapılardan biri doğrudan dışarıya ve dışa doğru açılır (s.43).")
+
+
+def projeler(S, el, plan_png, sema_png):
+    yatay(el)
+    el.append(Paragraph("13. PROJELER (KAT PLANLARI VE KOLON ŞEMASI)", H1))
+    el.append(Paragraph("Kat planlarına radyatörlerin yerleri, kolon numaraları ve her odanın numarası, sıcaklığı, ısı kaybı ve dilim "
+                        "sayısı yazılmıştır. Çizimler ayrıca DXF/DWG dosyası olarak verilmiştir (1/50 ölçekli).", N))
+    adlar = (["Bodrum kat – kazan dairesi ve ana dağıtım planı"] if S.get("kazan_dairesi") else []) + \
+            [f"{k['ad']} ısıtma planı" for k in S["katlar"]]
+    resimler = list(plan_png)
+    if len(resimler) == len(adlar) - 1 and S.get("kazan_dairesi"):
+        adlar = adlar[1:]
+    maxw, maxh = GEN, SAYFA[1] - 2 * KENAR - 60
+    for i, (ad, png) in enumerate(zip(adlar, resimler), 1):
+        if i > 1:
+            yatay(el)
+        im = Image(png)
+        mh = maxh - (55 if i == 1 else 0)
+        o = min(maxw / im.imageWidth, mh / im.imageHeight)
+        im.drawWidth, im.drawHeight = im.imageWidth * o, im.imageHeight * o
+        el.append(Paragraph(f"13.{i} {ad}", H2))
+        el.append(im)
+    if sema_png and Path(sema_png).exists():
+        yatay(el)
+        el.append(Paragraph(f"13.{len(resimler) + 1} Kolon şeması", H2))
+        im = Image(str(sema_png))
+        o = min(maxw / im.imageWidth, maxh / im.imageHeight)
+        im.drawWidth, im.drawHeight = im.imageWidth * o, im.imageHeight * o
+        el.append(im)
+
+
+def sonuc(S, el):
+    oz, kz, ks, pm = S["ozet"], S["kazan"], S.get("kazan_secim") or {}, S.get("pompa") or {}
+    kb = S.get("kazan_dairesi") or {}
+    el.append(Paragraph("14. SONUÇ", H1))
+    rs = S["radyatorler"]
+    el.append(Paragraph(f"{bina_adi(S)} için hesaplanan toplam ısı kaybı {f(oz['QT_W'])} W (yaklaşık {f(oz['QT_W'] / 1000, 1)} kW) "
+                        f"bulunmuştur. Bu ısı kaybını karşılamak için {len(rs)} adet döküm radyatör ({sum(r['dilim'] for r in rs)} dilim) "
+                        "seçilmiştir. Sonuçlar aşağıda özetlenmiştir:", N))
+    capl = sorted({p["boru"] for p in (S.get("boru") or {}).get("kritik_parcalar", [])},
+                  key=lambda x: [b["ad"] for b in json.loads((Path(__file__).resolve().parent.parent / "veri" / "boru_tablosu.json")
+                                                             .read_text(encoding="utf-8"))["borular"]].index(x))
+    rows = [["", "Sonuç"], ["Toplam ısı kaybı", f"{f(oz['QT_W'])} W"],
+            ["Radyatör sayısı / dilim", f"{len(rs)} adet / {sum(r['dilim'] for r in rs)} dilim"],
+            ["Kazan kapasitesi", f"{f(kz['QK_W'] / 1000, 1)} kW" + (f" → {f(ks['secilen_kW'])} kW kazan" if ks else "")]]
+    if pm:
+        rows.append(["Pompa", f"{f(pm['Vp_m3_h'], 2)} m³/h – {f(pm['Hp_mSS'], 2)} mSS"])
+    if ks:
+        rows.append(["Kapalı genleşme deposu", f"{f(ks['Vgk_lt'], 1)} lt → {f(ks['depo_lt'])} lt"])
+    if kb:
+        rows.append(["Baca", f"{kb['baca_kenar_cm']} × {kb['baca_kenar_cm']} cm"])
+    if capl:
+        rows.append(["Kritik devre boru çapları", f"{capl[0]} – {capl[-1]}"])
+    el.append(dtablo(rows, [0.55, 0.4], sag_bas=1))
+    kt = oz["kat_toplamlari"]
+    enb = max(kt, key=kt.get)
+    el.append(Spacer(1, 6))
+    el.append(Paragraph(f"En fazla ısı kaybı {enb} katında olmuştur. Isı kaybının önemli bir kısmı pencerelerden ve "
+                        "sızıntıdan (infiltrasyon) olmaktadır.", N))
+    o = ogrenci(S)
+    el.append(Spacer(1, 10))
+    el.append(Paragraph(f"<b>Kaynaklar:</b> {o.get('ders_kodu', '')} {o.get('ders', '')} ders notları ({o.get('ogretim_uyesi', '')}); "
+                        "TS 825 Binalarda Isı Yalıtım Kuralları; TS 2164 Kalorifer Tesisatı Projelendirme Kuralları.", N))
+
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("sonuc")
@@ -754,14 +1201,15 @@ def main():
     sema = cikti.with_name(cikti.stem + "_kolon_semasi.pdf")
     if S.get("boru"):
         kolon_semasi.ciz(S, str(sema), str(sema.with_suffix(".png")))
-    plan_pdfler = []
+    plan_png = []
     G = S.get("geometri")
     kaynak = a.girdi or (G or {}).get("okuma", {}).get("kaynak_cizim")
     if G and kaynak and Path(kaynak).exists():
         try:
             import plan_ciz
-            dxf, dwg, plan_pdfler = plan_ciz.ciz(S, kaynak, str(cikti.with_name(cikti.stem + "_tesisat_plani.dxf")),
-                                                 cikti.with_name(cikti.stem + "_planlar"))
+            dxf, dwg, pdfler = plan_ciz.ciz(S, kaynak, str(cikti.with_name(cikti.stem + "_tesisat_plani.dxf")),
+                                            cikti.with_name(cikti.stem + "_planlar"))
+            plan_png = [str(Path(p).with_suffix(".png")) for p in pdfler]
             print(f"-> {dxf}" + (f"\n-> {dwg}" if dwg else ""))
         except Exception as e:
             print(f"Uyarı: tesisat planı çizilemedi: {e}")
@@ -769,46 +1217,65 @@ def main():
         print("Uyarı: orijinal çizim bulunamadı; tesisat planı için -g plan.dwg verin.")
 
     gecici = cikti.with_name(cikti.stem + "_tmp.pdf")
-    doc = SimpleDocTemplate(str(gecici), pagesize=SAYFA, leftMargin=KENAR, rightMargin=KENAR,
-                            topMargin=KENAR, bottomMargin=12 * mm, title=f"Kalorifer Projesi - {S['proje'].get('ad', '')}")
-    el = []
-    kapak(S, el)
-    isi_kaybi_cetveli(S, el)
-    radyator_cizelgesi(S, el)
-    boru_cizelgesi(S, el)
+    o = ogrenci(S)
+    doc = BaseDocTemplate(str(gecici), pagesize=A4, title=f"{o.get('ders_kodu', '')} {o.get('ders', '')} Proje Ödevi - {bina_adi(S)}",
+                          author=o.get("ad_soyad", ""))
+    dk = 22 * mm
+    fr_d = Frame(dk, 18 * mm, A4[0] - 2 * dk, A4[1] - 18 * mm - 20 * mm, id="d")
+    fr_y = Frame(KENAR, 14 * mm, SAYFA[0] - 2 * KENAR, SAYFA[1] - 14 * mm - KENAR, id="y")
 
-    def alt(c, d):
+    def numara(c, d):
         c.saveState()
-        c.setFont(F, 7)
-        c.setFillColor(colors.HexColor("#777"))
-        o = ogrenci(S)
-        c.drawString(KENAR, 6 * mm, " — ".join(x for x in (o["baslik"], hazirlayan(S), bina_adi(S)) if x))
-        c.drawRightString(SAYFA[0] - KENAR, 6 * mm, f"Sayfa {d.page}")
+        c.setFont(F, 9)
+        w = c._pagesize[0]
+        c.drawCentredString(w / 2, 9 * mm, str(d.page + 1))            # kapak 1. sayfa sayılır
         c.restoreState()
 
-    doc.build(el, onFirstPage=alt, onLaterPages=alt)
-    try:
-        from pypdf import PdfWriter, PdfReader
-        w = PdfWriter()
-        kapak_yol = cikti.with_name(cikti.stem + "_kapak.pdf")
-        kapak_pdf(S, kapak_yol)
-        for p in PdfReader(str(kapak_yol)).pages:
-            w.add_page(p)
-        kapak_yol.unlink()
-        for p in PdfReader(str(gecici)).pages:
-            w.add_page(p)
-        for pp in plan_pdfler:
-            for p in PdfReader(pp).pages:
-                w.add_page(p)
-        if sema.exists():
-            for p in PdfReader(str(sema)).pages:
-                w.add_page(p)
-        with open(cikti, "wb") as fh:
-            w.write(fh)
-        gecici.unlink()
-    except ImportError:
-        gecici.replace(cikti)
-        print("Uyarı: pypdf yok, kolon şeması ayrı dosyada.")
+    doc.addPageTemplates([PageTemplate(id="dikey", frames=[fr_d], pagesize=A4, onPage=numara),
+                          PageTemplate(id="yatay", frames=[fr_y], pagesize=SAYFA, onPage=numara)])
+    el = []
+    om = ornek_oda(S)
+    icindekiler(S, el, om["no"])
+    dikey(el)
+    giris_bilgiler(S, el)
+    dikey(el)
+    mahal_listesi(S, el)
+    dikey(el)
+    u_degerleri(S, el)
+    dikey(el)
+    ornek_hesap(S, el, om)
+    isi_kaybi_cetveli(S, el)
+    dikey(el)
+    radyator_giris(S, el)
+    radyator_cizelgesi(S, el)
+    dikey(el)
+    kazan_pompa_genlesme(S, el)
+    if S.get("boru"):
+        dikey(el)
+        boru_giris(S, el)
+        boru_cizelgesi(S, el)
+    if S.get("kazan_dairesi"):
+        dikey(el)
+        baca_kazan_dairesi(S, el)
+    projeler(S, el, plan_png, sema.with_suffix(".png") if S.get("boru") else None)
+    dikey(el)
+    sonuc(S, el)
+    doc.build(el)
+
+    from pypdf import PdfWriter, PdfReader
+    w = PdfWriter()
+    kapak_yol = cikti.with_name(cikti.stem + "_kapak.pdf")
+    kapak_pdf(S, kapak_yol)
+    for p in PdfReader(str(kapak_yol)).pages:
+        w.add_page(p)
+    for p in PdfReader(str(gecici)).pages:
+        w.add_page(p)
+    w.add_metadata({"/Title": f"{o.get('ders_kodu', '')} {o.get('ders', '')} Proje Ödevi - {bina_adi(S)}",
+                    "/Author": o.get("ad_soyad", "")})
+    with open(cikti, "wb") as fh:
+        w.write(fh)
+    kapak_yol.unlink()
+    gecici.unlink()
     print(f"-> {cikti}\n-> {sema} (kolon şeması, ayrıca)")
 
 

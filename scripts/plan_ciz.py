@@ -345,7 +345,7 @@ def kat_gorselleri(doc, sinir, k, S, klasor):
         ax.set_ylim(y0, y1)
         ad = klasor / f"plan_{sira.index(kat):02d}"
         fig.savefig(ad.with_suffix(".pdf"))
-        fig.savefig(ad.with_suffix(".png"), dpi=90)
+        fig.savefig(ad.with_suffix(".png"), dpi=150)
         cikan.append(str(ad.with_suffix(".pdf")))
     plt.close(fig)
     return cikan

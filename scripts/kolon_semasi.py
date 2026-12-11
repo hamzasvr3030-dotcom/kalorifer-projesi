@@ -209,7 +209,7 @@ def ciz(S, pdf_yolu, png_yolu=None):
             color="#b71c1c")
     fig.savefig(pdf_yolu)
     if png_yolu:
-        fig.savefig(png_yolu, dpi=110)
+        fig.savefig(png_yolu, dpi=150)
     plt.close(fig)
 
 
