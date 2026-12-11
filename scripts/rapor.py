@@ -32,6 +32,11 @@ KENAR = 10 * mm
 GEN = SAYFA[0] - 2 * KENAR
 
 
+
+def tr_ust(x):
+    """Türkçe büyük harf (i→İ, ı→I)."""
+    return str(x).replace("i", "İ").replace("ı", "I").upper()
+
 def font_kaydet():
     adaylar = [("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
                ("C:/Windows/Fonts/arial.ttf", "C:/Windows/Fonts/arialbd.ttf"),
@@ -99,9 +104,46 @@ def antet(S, kat="", baslik="ISI KAYBI HESABI"):
     return t
 
 
+def ogrenci(S):
+    o = dict(S["proje"].get("ogrenci") or {})
+    o.setdefault("donem", "2026-2027")
+    o.setdefault("ders", "Isıtma Havalandırma")
+    o.setdefault("baslik", f"{o['donem']} {o['ders']} Ödevi")
+    return o
+
+
+def hazirlayan(S):
+    o = ogrenci(S)
+    parca = [o.get("ad_soyad", ""), o.get("numara", "")]
+    return " — ".join(x for x in parca if x)
+
+
 # ------------------------------------------------------------------ bölümler
 def kapak(S, el):
     pr, mt, oz, kz, bo, pm = S["proje"], S["meta"], S["ozet"], S["kazan"], S["boru"], S["pompa"]
+    o = ogrenci(S)
+    BAS = ParagraphStyle("bas", fontName=FB, fontSize=22, leading=28, alignment=1, textColor=colors.HexColor("#1f3a5f"))
+    ALT = ParagraphStyle("alt", fontName=F, fontSize=13, leading=18, alignment=1)
+    el.append(Spacer(1, 30))
+    if o.get("universite") or o.get("bolum"):
+        el.append(Paragraph(" — ".join(x for x in (o.get("universite"), o.get("fakulte"), o.get("bolum")) if x), ALT))
+        el.append(Spacer(1, 18))
+    el.append(Paragraph(tr_ust(o["baslik"]), BAS))
+    el.append(Spacer(1, 8))
+    el.append(Paragraph("KALORİFER TESİSATI PROJESİ", ParagraphStyle("b2", parent=BAS, fontSize=16, leading=20)))
+    el.append(Spacer(1, 6))
+    el.append(Paragraph(f"{pr.get('ad', '')}<br/>{pr.get('adres', '')}", ALT))
+    el.append(Spacer(1, 28))
+    kim = [["Hazırlayan", o.get("ad_soyad", "")], ["Öğrenci numarası", o.get("numara", "")]]
+    if o.get("ogretim_uyesi"):
+        kim.append(["Öğretim üyesi", o["ogretim_uyesi"]])
+    kim.append(["Teslim tarihi", o.get("tarih", f"{date.today():%d.%m.%Y}")])
+    t = Table(kim, colWidths=[GEN * 0.2, GEN * 0.35], hAlign="CENTER")
+    t.setStyle(TableStyle([("FONT", (0, 0), (-1, -1), F, 12), ("FONT", (0, 0), (0, -1), FB, 12),
+                           ("LINEBELOW", (0, 0), (-1, -1), 0.4, colors.HexColor("#8795a6")),
+                           ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]))
+    el.append(t)
+    el.append(PageBreak())
     el.append(Paragraph("KALORİFER TESİSATI PROJESİ — HESAP RAPORU", H1))
     el.append(Paragraph(f"<b>{pr.get('ad', '')}</b> — {pr.get('adres', '')} — Ada {pr.get('ada', '')} / "
                         f"Parsel {pr.get('parsel', '')}", N))
@@ -117,6 +159,12 @@ def kapak(S, el):
                                       f"{oz['dilim_toplam']} dilim"],
          ["Kazan kapasitesi QK = Qh·(1+ZR)", f"{f(kz['QK_W'])} W = {f(kz['QK_W'] / 1000, 1)} kW  "
                                               f"({f(kz['QK_kcal_h'])} kcal/h), ZR = {kz['ZR']}"]]
+    kb = S.get("kazan_dairesi")
+    if kb:
+        d += [["Baca kesiti (s.105-106)", f"{kb['baca_kenar_cm']} × {kb['baca_kenar_cm']} cm, H = {f(kb['baca_H_m'], 1)} m "
+                                          f"({kb['yakit']})"],
+              ["Kazan dairesi (s.40-52)", f"{f(kb['daire_m'][0], 2)} × {f(kb['daire_m'][1], 2)} m, h = "
+                                          f"{f(kb['daire_m'][2], 2)} m, V = {f(kb['daire_hacim_m3'], 1)} m³"]]
     if bo:
         d += [["Kritik devre", f"{bo['kritik_radyator']} nolu ısıtıcı — {len(bo['kritik_parcalar'])} parça"],
               ["ΣLR + ΣZ", f"{f(bo['sum_LR'], 1)} + {f(bo['sum_Z'], 1)} = {f(bo['H_mmSS'], 1)} mmSS"],
@@ -197,6 +245,26 @@ def form_stili(font=6.6):
             ("RIGHTPADDING", (0, 0), (-1, -1), 1.8), ("BOX", (0, 0), (-1, -1), 0.9, CIZGI)]
 
 
+def ayni_odalar(S):
+    """Yüzeyleri, sıcaklık farkları, artırımları ve sonucu aynı olan mahalleri gruplar (bina sırasıyla)."""
+    def imza(m):
+        # ayna simetrik odalar da aynı sayılır: yön harfi hariç bütün değerler ve artırımlar aynı olmalı
+        sat = tuple(sorted((s_["isaret"], round(s_["A_m2"], 2), s_["U"], s_["dT"], round(s_["q0_W"])) for s_ in m["satirlar"]))
+        return (m["ad"].strip().lower(), m["ti"], sat, m["ZD"], m["ZH"], m["ZW"], round(m["Qs_W"]), round(m["QT_W"]))
+    gr = {}
+    sira = []
+    for k in S["katlar"]:
+        for m in S["mahaller"]:
+            if m["kat"] != k["ad"]:
+                continue
+            key = imza(m)
+            if key not in gr:
+                gr[key] = []
+                sira.append(key)
+            gr[key].append(m)
+    return [gr[k] for k in sira]
+
+
 # ------------------------------------------------------------------ ISI KAYBI CETVELİ (s.289, 295, 311-315)
 def isi_kaybi_cetveli(S, el):
     pr, mt = S["proje"], S["meta"]
@@ -210,8 +278,14 @@ def isi_kaybi_cetveli(S, el):
              "ZD Birleştirilmiş\nartırım katsayısı", "ZH Yön artırım\nkatsayısı", "ZW Kat Yükseklik\nartırımı",
              "Z Toplam artırım\nkatsayısı", "Qh Toplam Isı\nİhtiyacı"]
     birim = ["", "", "cm", "m", "m", "m²", "Ad", "m²", "m²", "W/m²K", "°C", "W", "%", "%", "%", "1+%", "W"]
-    for sayfa, kat in enumerate([k["ad"] for k in S["katlar"]], 1):
-        ms = [m for m in S["mahaller"] if m["kat"] == kat]
+    birlestir = pr.get("ayni_odalari_birlestir", True)
+    if birlestir:
+        gruplar = ayni_odalar(S)
+        sayfalar = [("TÜM KATLAR", gruplar)]
+    else:
+        sayfalar = [(k["ad"], [[m] for m in S["mahaller"] if m["kat"] == k["ad"]]) for k in S["katlar"]]
+    for sayfa, (kat, gruplar) in enumerate(sayfalar, 1):
+        ms = [g[0] for g in gruplar]
         if not ms:
             continue
         el.append(PageBreak())
@@ -221,17 +295,18 @@ def isi_kaybi_cetveli(S, el):
               f"Tesisin Cinsi: {rj[0]}/{rj[1]} °C", "", ""]
         r1 = ["Yapının özelliği:", "", "", "ISI KAYBI HESABI", "", "", "", "", "", "", "", "", "", "", "Sayfa", "", str(sayfa)]
         r2 = [pr.get("yapi", "Betonarme"), "", "", f"Tesisin adı: {pr.get('ad', '')}", "", "", "", "", "", "", "", "",
-              "", "", "Kat", "", kat.upper()]
-        r3 = ["", "", "", pr.get("adres", ""), "", "", "", "", "", "", "", "", "", "", "Tarih", "", f"{date.today():%d.%m.%Y}"]
+              "", "", "Kat", "", tr_ust(kat)]
+        r3 = [hazirlayan(S), "", "", pr.get("adres", ""), "", "", "", "", "", "", "", "", "", "", "Tarih", "", f"{date.today():%d.%m.%Y}"]
         r4 = [str(i) for i in range(1, 18)]
         r5 = ["Yapı Bileşeni", "", "", "", "Alan Hesabı", "", "", "", "", "Isı Kaybı Hesabı", "", "", "Zamlar", "", "", "", ""]
         r6 = [Dikey(t, 6.8, yukseklik=VH) for t in dikey]
-        rows = [r0, r1, r2, r3, r4, r5, r6, birim, [kat] + [""] * 16]
+        rows = [r0, r1, r2, r3, r4, r5, r6, birim, [kat if not birlestir else "Isı kaybı hesabı — aynı odalar bir kez hesaplanmıştır"] + [""] * 16]
         st = form_stili() + [
             ("SPAN", (0, 0), (2, 0)), ("SPAN", (3, 0), (7, 0)), ("SPAN", (8, 0), (10, 0)), ("SPAN", (11, 0), (13, 0)),
             ("SPAN", (14, 0), (16, 0)), ("SPAN", (0, 1), (2, 1)), ("SPAN", (3, 1), (13, 1)), ("SPAN", (14, 1), (15, 1)),
             ("SPAN", (0, 2), (2, 2)), ("SPAN", (3, 2), (13, 2)), ("SPAN", (14, 2), (15, 2)),
             ("SPAN", (0, 3), (2, 3)), ("SPAN", (3, 3), (13, 3)), ("SPAN", (14, 3), (15, 3)),
+            ("FONT", (0, 3), (2, 3), FB, 6.6),
             ("SPAN", (0, 5), (3, 5)), ("SPAN", (4, 5), (8, 5)), ("SPAN", (9, 5), (11, 5)), ("SPAN", (12, 5), (15, 5)),
             ("SPAN", (0, 8), (-1, 8)),
             ("FONT", (3, 1), (13, 1), FB, 10), ("ALIGN", (3, 1), (13, 3), "CENTER"),
@@ -240,9 +315,19 @@ def isi_kaybi_cetveli(S, el):
             ("FONT", (0, 5), (-1, 5), FB, 7.5), ("VALIGN", (0, 6), (-1, 6), "BOTTOM"),
             ("FONT", (0, 7), (-1, 7), F, 6.5), ("FONT", (0, 8), (-1, 8), FB, 8), ("ALIGN", (0, 8), (-1, 8), "CENTER"),
             ("LINEBELOW", (0, 7), (-1, 7), 0.9, CIZGI), ("ALIGN", (2, 9), (-1, -1), "RIGHT")]
-        for m in ms:
+        onceki_kat = None
+        for g in gruplar:
+            m = g[0]
+            if birlestir and m["kat"] != onceki_kat:
+                onceki_kat = m["kat"]
+                rows.append([tr_ust(m["kat"])] + [""] * 16)
+                st += [("SPAN", (0, len(rows) - 1), (-1, len(rows) - 1)), ("FONT", (0, len(rows) - 1), (-1, len(rows) - 1), FB, 7.8),
+                       ("ALIGN", (0, len(rows) - 1), (-1, len(rows) - 1), "CENTER"),
+                       ("BACKGROUND", (0, len(rows) - 1), (-1, len(rows) - 1), colors.HexColor("#eef2f7"))]
             i0 = len(rows)
-            rows.append([f"{m['no']}   +{m['ti']} °C   {m['ad']}"] + [""] * 16)
+            nolar = " = ".join(x["no"] for x in g)
+            ek = f"   ({len(g)} adet aynı mahal)" if len(g) > 1 else ""
+            rows.append([f"{nolar}   +{m['ti']} °C   {m['ad']}{ek}"] + [""] * 16)
             st += [("SPAN", (0, i0), (-1, i0)), ("FONT", (0, i0), (-1, i0), FB, 7.3), ("ALIGN", (0, i0), (-1, i0), "LEFT")]
             for s_ in m["satirlar"]:
                 rows.append([s_["isaret"], s_["yon"], s_["kalinlik_cm"], f(s_["uzunluk_m"], 2), f(s_["yukseklik_m"], 2),
@@ -270,13 +355,33 @@ def isi_kaybi_cetveli(S, el):
                    ("FONT", (12, i1 + 2), (16, i1 + 2), FB, 7.4), ("TEXTCOLOR", (16, i1 + 2), (16, i1 + 2), KIRMIZI),
                    ("INNERGRID", (0, i1), (14, i1 + 2), 0, colors.white), ("LINEABOVE", (0, i1), (-1, i1), 0.35, CIZGI),
                    ("LINEBELOW", (0, i1 + 2), (-1, i1 + 2), 0.9, CIZGI)]
-        rows.append([f"{kat} toplam ısı kaybı"] + [""] * 15 + [f(sum(m["QT_W"] for m in ms))])
+        rows.append([f"{'Bina' if birlestir else kat} toplam ısı kaybı (aynı mahaller adet kadar)"] + [""] * 15
+                    + [f(sum(m["QT_W"] for g in gruplar for m in g))])
         st += [("SPAN", (0, len(rows) - 1), (15, len(rows) - 1)), ("ALIGN", (0, len(rows) - 1), (15, len(rows) - 1), "RIGHT"),
                ("FONT", (0, len(rows) - 1), (-1, len(rows) - 1), FB, 7.6), ("TEXTCOLOR", (16, len(rows) - 1), (16, len(rows) - 1), KIRMIZI)]
         t = Table(rows, colWidths=gen, repeatRows=9)
         t.setStyle(TableStyle(st))
         el.append(t)
         el.append(Paragraph("Mor (eğik) satırlar ΔT = 0 olan yüzeylerdir; D katsayısındaki A<sub>top</sub>'a dahildir.", K))
+    if birlestir:
+        el.append(PageBreak())
+        el.append(Paragraph("Mahal ısı kayıpları listesi", H2))
+        ref = {}
+        for g in ayni_odalar(S):
+            for m in g:
+                ref[m["no"]] = g[0]["no"]
+        rows = [["No", "Mahal", "Kat", "ti °C", "Alan m²", "Qh W", "Qs W", "QT W", "Cetvelde"]]
+        for k in S["katlar"]:
+            ks = [m for m in S["mahaller"] if m["kat"] == k["ad"]]
+            for m in ks:
+                rows.append([m["no"], m["ad"], m["kat"], m["ti"], f(m["alan_m2"], 1), f(m["Qh_W"]), f(m["Qs_W"]),
+                             f(m["QT_W"]), "" if ref[m["no"]] == m["no"] else f"= {ref[m['no']]}"])
+            rows.append(["", f"{k['ad']} toplamı", "", "", f(sum(m["alan_m2"] or 0 for m in ks), 1), "", "",
+                         f(sum(m["QT_W"] for m in ks)), ""])
+        rows.append(["", "BİNA TOPLAMI", "", "", f(S["ozet"]["alan_m2"], 1), "", "", f(S["ozet"]["QT_W"]), ""])
+        stl = [("FONT", (0, i), (-1, i), FB, 7) for i, r in enumerate(rows) if str(r[1]).endswith(("toplamı", "TOPLAMI"))]
+        el.append(tablo(rows, [GEN * x for x in (0.07, 0.22, 0.12, 0.06, 0.08, 0.09, 0.09, 0.09, 0.09)], font=7,
+                        sag_bas=3, stil=stl + [("TEXTCOLOR", (7, -1), (7, -1), KIRMIZI)]))
 
 
 # ------------------------------------------------------------------ RADYATÖR VE DONANIM ÇİZELGESİ (s.317, 319)
@@ -293,8 +398,8 @@ def radyator_cizelgesi(S, el):
             continue
         el.append(PageBreak())
         tip = rs[0]["tip"]
-        rows = [["RADYATÖR VE DONANIM ÇİZELGESİ"] + [""] * 15 + ["SAYFA", "", "", str(sayfa), ""],
-                [pr.get("ad", "").upper()] + [""] * 15 + ["KAT", "", "", kat.upper(), ""],
+        rows = [["RADYATÖR VE DONANIM ÇİZELGESİ"] + [""] * 9 + [hazirlayan(S)] + [""] * 5 + ["SAYFA", "", "", str(sayfa), ""],
+                [tr_ust(pr.get("ad", ""))] + [""] * 15 + ["KAT", "", "", tr_ust(kat), ""],
                 ["ODANIN", "", "", "", "", "RADYATÖRLERİN", "", "", "", "", "", "", "", "DONANIM"] + [""] * 7,
                 [str(i) for i in range(1, 22)],
                 ["No", "Adı", Dikey("Sıcaklık °C", yukseklik=VH), Dikey("Hacim m³", yukseklik=VH),
@@ -305,11 +410,11 @@ def radyator_cizelgesi(S, el):
                 ["", "", "", "", "", "", "", "", Dikey("W/Dilim", yukseklik=VH), Dikey(f"Dilim sayısı\n{tip}", yukseklik=VH),
                  Dikey("Dilim genişliği\nmm", yukseklik=VH), Dikey("Dilim yüksekliği\nmm", yukseklik=VH),
                  "", "", "", '1/2"', '3/4"', '1"', '1/2"', '3/4"', '1"'],
-                [kat.upper()] + [""] * 20]
+                [tr_ust(kat)] + [""] * 20]
         st = form_stili(7) + [
-            ("SPAN", (0, 0), (15, 0)), ("SPAN", (16, 0), (18, 0)), ("SPAN", (19, 0), (20, 0)),
+            ("SPAN", (0, 0), (9, 0)), ("SPAN", (10, 0), (15, 0)), ("SPAN", (16, 0), (18, 0)), ("SPAN", (19, 0), (20, 0)),
             ("SPAN", (0, 1), (15, 1)), ("SPAN", (16, 1), (18, 1)), ("SPAN", (19, 1), (20, 1)),
-            ("SPAN", (0, 2), (4, 2)), ("SPAN", (5, 2), (12, 2)), ("SPAN", (13, 2), (20, 2)),
+            ("FONT", (10, 0), (15, 0), FB, 7.5), ("SPAN", (0, 2), (4, 2)), ("SPAN", (5, 2), (12, 2)), ("SPAN", (13, 2), (20, 2)),
             ("SPAN", (8, 4), (11, 4)), ("SPAN", (15, 4), (17, 4)), ("SPAN", (18, 4), (20, 4)),
             ("SPAN", (0, 6), (-1, 6))]
         for c_ in list(range(0, 8)) + [12, 13, 14]:
@@ -372,8 +477,8 @@ def boru_cizelgesi(S, el):
     gen = [GEN * x / sum(g) for x in g]
     VH = 80
     yb = "W" if B["yuk_birimi"].startswith("W") else "kcal/h"
-    rows = [["BORU ÇAPI HESABI ÇİZELGESİ"] + [""] * 14 + ["SAYFA", "", "1"],
-            [pr.get("ad", "").upper()] + [""] * 14 + ["KAT", "", "Kritik"],
+    rows = [["BORU ÇAPI HESABI ÇİZELGESİ"] + [""] * 8 + [hazirlayan(S)] + [""] * 5 + ["SAYFA", "", "1"],
+            [tr_ust(pr.get("ad", ""))] + [""] * 14 + ["KAT", "", "Kritik"],
             harf,
             [Dikey("Boru parçaları", yukseklik=VH), Dikey("Isı miktarı", yukseklik=VH),
              Dikey("Sıcaklık farkı .. Old.\nGöre ısı miktarı", yukseklik=VH), Dikey("Boru uzunluğu", yukseklik=VH),
@@ -383,10 +488,11 @@ def boru_cizelgesi(S, el):
             ["No", yb, yb, "m", "", "m/s", "mmSS/m", "mmSS", "", "mmSS", "", "m/s", "mmSS/m", "mmSS", "", "mmSS",
              "mmSS", "mmSS"]]
     st = form_stili(7.4) + [
-        ("SPAN", (0, 0), (14, 0)), ("SPAN", (15, 0), (16, 0)), ("SPAN", (0, 1), (14, 1)), ("SPAN", (15, 1), (16, 1)),
+        ("SPAN", (0, 0), (8, 0)), ("SPAN", (9, 0), (14, 0)), ("FONT", (9, 0), (14, 0), FB, 7.5),
+        ("SPAN", (15, 0), (16, 0)), ("SPAN", (0, 1), (14, 1)), ("SPAN", (15, 1), (16, 1)),
         ("SPAN", (4, 3), (9, 3)), ("SPAN", (10, 3), (15, 3)), ("SPAN", (16, 3), (17, 3)),
         ("SPAN", (0, 3), (0, 4)), ("SPAN", (1, 3), (1, 4)), ("SPAN", (2, 3), (2, 4)), ("SPAN", (3, 3), (3, 4)),
-        ("FONT", (0, 0), (14, 0), FB, 10), ("FONT", (0, 1), (14, 1), FB, 8.5),
+        ("FONT", (0, 0), (8, 0), FB, 10), ("FONT", (0, 1), (14, 1), FB, 8.5),
         ("TEXTCOLOR", (0, 1), (14, 1), colors.HexColor("#6a1b9a")), ("FONT", (15, 0), (-1, 1), FB, 8),
         ("ALIGN", (0, 0), (-1, 5), "CENTER"), ("FONT", (0, 2), (-1, 5), FB, 8), ("VALIGN", (0, 3), (3, 4), "BOTTOM"),
         ("FONT", (4, 4), (-1, 4), FB, 10), ("LINEBELOW", (0, 5), (-1, 5), 0.9, CIZGI)]
@@ -456,7 +562,7 @@ def boru_turleri(S, el):
     sira = [b["ad"] for b in tablo_["borular"] if b["ad"] in top]
     el.append(PageBreak())
     rows = [["BORU TÜRLERİ ÇİZELGESİ"] + [""] * 8 + ["SAYFA", "1"],
-            [pr.get("ad", "").upper()] + [""] * 8 + ["KAT", "Tümü"],
+            [f"{tr_ust(pr.get('ad', ''))}   —   {hazirlayan(S)}"] + [""] * 8 + ["KAT", "Tümü"],
             ["Sıra", "Boru cinsi", "Norm", "Anma çapı", "İç çap\nmm", "Kullanıldığı yer", "Gidiş\nm", "Dönüş\nm",
              "Toplam\nm", f"Fire %{fire * 100:.0f}\nm", "Sipariş\nm"]]
     genel = 0.0
@@ -532,7 +638,7 @@ def zeta_cizelgesi(S, el):
     el.append(PageBreak())
     VH = 78
     rows = [["ζ DEĞERLERİNİ HESAPLAMA ÇİZELGESİ"] + [""] * 19 + ["Sayfa", ""],
-            [""] * 20 + ["Kat", "Kritik"],
+            [hazirlayan(S)] + [""] * 19 + ["Kat", "Kritik"],
             [str(i) for i in range(1, 23)],
             [Dikey("Parça No", yukseklik=VH), Dikey("Boru Çapı", yukseklik=VH)] +
             [Dikey(a, yukseklik=VH) for a in ZETA_AD] + [Dikey("Toplam", yukseklik=VH)]]
@@ -613,7 +719,8 @@ def main():
         c.saveState()
         c.setFont(F, 7)
         c.setFillColor(colors.HexColor("#777"))
-        c.drawString(KENAR, 6 * mm, f"{S['proje'].get('ad', '')} — Kalorifer tesisatı hesap raporu (TS 2164)")
+        o = ogrenci(S)
+        c.drawString(KENAR, 6 * mm, " — ".join(x for x in (o["baslik"], hazirlayan(S), S['proje'].get('ad', '')) if x))
         c.drawRightString(SAYFA[0] - KENAR, 6 * mm, f"Sayfa {d.page}")
         c.restoreState()
 

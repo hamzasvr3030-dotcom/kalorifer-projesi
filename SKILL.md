@@ -9,6 +9,8 @@ Yöntem ve bütün tablolar Dicle Üniversitesi Makine Müh. "Isıtma Havalandı
 (Dr. Atilla Devecioğlu, s.288–344, EK 3) alınmıştır. Çıktı ders notundaki çizelge formlarıyla aynıdır:
 Isı kaybı cetveli → Radyatör ve donanım çizelgesi → Kazan → Boru çapı hesabı çizelgesi →
 ζ değerlerini hesaplama çizelgesi → Kolon şeması. Ayrıntı: `referans/yontem.md`.
+Kazan dairesini (s.40–52: kazan duvardan 70 cm, min 8 m³, brülör önü, kollektör, pompa, kapalı genleşme deposu,
+temiz/pis hava bacaları) ve bacayı (s.103–106: ṁ = k·qk, F = ṁ/(924·H), F = a·Q/√H) hesaplar ve çizer.
 Ayrıca verilen DWG'yi ısı kaybına göre düzeltir (s.321): her odaya no/sıcaklık/ad/ısıl yük, pencere altlarına
 radyatörler (tip-dilim), numaralı kolonlar, gidiş/dönüş branşmanları ve ana hat → `_tesisat_plani.dxf` (+ .dwg),
 ve **Boru türleri çizelgesi** (boru cinsi, norm, çap, uzunluk, fire) ile armatür listesi verir.
@@ -32,6 +34,16 @@ Ayrık plan grupları "Plan 1, Plan 2…" = kat adayı. Özeti kullanıcıya gö
 adlarını incele ve `--katman` ile tekrar dene. Okunanlar taslaktır, doğrulat.
 
 ### 2. Eksikleri kullanıcıyla tamamla (AskUserQuestion, tek seferde) ve `proje.json` yaz
+**Önce mutlaka öğrenci/ödev bilgilerini sor** (PDF kapağına, her çizelgenin antetine, alt bilgiye ve
+kolon şemasına yazılır; boş bırakma, bilinmiyorsa kullanıcıya tekrar sor):
+```json
+"ogrenci": {"ad_soyad": "Ad SOYAD", "numara": "2435xxxxx", "donem": "2026-2027", "ders": "Isıtma Havalandırma",
+            "universite": "…", "fakulte": "…", "bolum": "…", "ogretim_uyesi": "…"}
+```
+Başlık otomatik "2026-2027 Isıtma Havalandırma Ödevi" olur (`"baslik"` ile değiştirilebilir). Kullanıcı örnek
+bir ödev belgesi verdiyse kapak/antet düzenini ona göre kontrol et.
+Ayrıca sor: **yakıt** (`"yakit": "dogalgaz|fuel_oil|lpg|komur|kok|odun"`), kazan adedi, bodrum yüksekliği
+(`bodrum_yuksekligi_m`, kazan dairesi bodrumda kabul edilir).
 - **Plan → kat** eşleşmesi, kat sırası (alttan üste) ve kat yükseklikleri. Normal kat tek çizilmişse
   mahalleri katlar için çoğalt. Mahal numaralarını ders notu gibi ver: Z01, 101, 102… (`komsular` içindeki
   numaraları da güncelle).
@@ -62,7 +74,9 @@ radyatör dilim sayıları makul (grup başına en çok 25 dilim, aşarsa grupla
 ```bash
 python <skill>/scripts/rapor.py sonuc.json -o <Proje>_Kalorifer.pdf [-g plan.dwg]
 ```
-Çıktılar: tek PDF (çizelgeler → boru türleri çizelgesi → kat tesisat planları → kolon şeması),
+Çıktılar: tek PDF (kapak → özet → **tek ısı kaybı cetveli** (aynı odalar bir kez: "103 = 104 = 203 = 204 (4 adet)")
+→ mahal listesi → radyatör ve donanım çizelgeleri → kazan → boru çapı + ζ → boru türleri çizelgesi →
+**bodrum kazan dairesi ve ana dağıtım planı** → kat tesisat planları → kolon şeması),
 `<Proje>_Kalorifer_tesisat_plani.dxf` (orijinal çizim + ISITMA-* katmanları; girdi DWG ise ODA ile .dwg de),
 `_planlar/plan_NN.pdf/.png`, `_kolon_semasi.pdf/.png`. Orijinal çizim `_okuma_bilgisi.kaynak_cizim` yolundan
 bulunur; taşındıysa `-g` ile ver. Sadece çizim için: `python <skill>/scripts/plan_ciz.py sonuc.json -o X.dxf`. PDF sayfalarını görüntüye
@@ -88,6 +102,8 @@ bulunur; taşındıysa `-g` ile ver. Sadece çizim için: `python <skill>/script
 Yönler: K, KD, D, GD, G, GB, B, KB. Açıklık alanı aynı yöndeki duvardan otomatik çıkarılır
 (`cikarilan_m2` ile elle de verilir). Karşı sıcaklık: dış elemanlarda dış hava, `komsu` verilirse o mahal,
 yoksa `karsi_sicaklik_C`. Döşeme/tavan otomatik eklenir (en alt kat toprağa, en üst kat çatıya; aradakiler ΔT=0).
+Aynı odalar (yön harfi dışında bütün satırları, artırımları ve QT'si aynı olanlar) cetvelde bir kez yazılır;
+kat kat ayrı cetvel istenirse `"ayni_odalari_birlestir": false`.
 Mahal bazında ezilebilir: `ic_sicaklik_C`, `ZD`, `ZH`, `ZW`, `sizinti` (`{"Ze":…, "R":…, "H":…, "l_m":…}`),
 `radyator_tip`, `radyator_grup`. Pencerede açılan kenar uzunluğu biliniyorsa `"l_m"`, a farklıysa `"a"`.
 Boru: `"boru_yuku": "W_direkt"` (varsayılan, ders örneğindeki gibi W değeri tabloya girilir) veya `"kcal"`.

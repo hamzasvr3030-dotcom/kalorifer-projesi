@@ -18,6 +18,11 @@ KUTU_W, KUTU_H, ARA = 2.6, 1.05, 0.45
 KAT_H = 3.4
 
 
+
+def tr_ust(x):
+    """Türkçe büyük harf (i→İ, ı→I)."""
+    return str(x).replace("i", "İ").replace("ı", "I").upper()
+
 def ciz(S, pdf_yolu, png_yolu=None):
     katlar = [k["ad"] for k in S["katlar"]]
     rads = S["radyatorler"]
@@ -58,7 +63,7 @@ def ciz(S, pdf_yolu, png_yolu=None):
     for kt, y in y_kat.items():
         ax.plot([8.8, genis - 0.3], [y, y], color=KAT, lw=0.9)
         ax.plot([8.8, genis - 0.3], [y - 0.12, y - 0.12], color=KAT, lw=0.9)
-        ax.text(8.9, y + 0.15, kt.upper(), fontsize=fs + 0.5, color="#7a6a1d", weight="bold", va="bottom")
+        ax.text(8.9, y + 0.15, tr_ust(kt), fontsize=fs + 0.5, color="#7a6a1d", weight="bold", va="bottom")
 
     y_g, y_d = 0.35, -0.25          # ana hat gidiş/dönüş kotları
     x_kol_bas = 8.2                  # kollektör çıkışı
@@ -84,6 +89,12 @@ def ciz(S, pdf_yolu, png_yolu=None):
     ax.text(6.6, -3.5, "KAPALI\nGENL.\nDEPOSU", ha="center", va="center", fontsize=fs - 1.3)
     ax.plot([4.6, 4.6, 6.6, 6.6], [-1.5, -1.9, -1.9, -2.7], color=DON, lw=1)
     poz["kazan"] = (3.0, -1.2)
+    kb = S.get("kazan_dairesi")
+    if kb:
+        ax.add_patch(Rectangle((0.2, -4.6), 0.55, 7.0, fc="#eeeeee", ec="#555", lw=0.8, hatch="//"))
+        ax.plot([1.0, 0.75], [-2.6, -2.6], color="#555", lw=2)
+        ax.text(0.48, 2.6, f"BACA\n{kb['baca_kenar_cm']}x{kb['baca_kenar_cm']}", ha="center", va="bottom",
+                fontsize=fs - 1, color="#333")
 
     # ana hat(lar)
     hatlar = {}
@@ -176,9 +187,14 @@ def ciz(S, pdf_yolu, png_yolu=None):
 
     # antet
     pr = S["proje"]
-    ax.add_patch(Rectangle((genis - 12.3, alt + 0.2), 12.0, 2.9, fc="white", ec=YAZI, lw=0.8))
-    ax.text(genis - 12.0, alt + 2.7, "KOLON ŞEMASI", fontsize=fs + 5, weight="bold", va="top")
-    ax.text(genis - 12.0, alt + 1.65,
+    ax.add_patch(Rectangle((genis - 12.3, alt + 0.2), 12.0, 3.4, fc="white", ec=YAZI, lw=0.8))
+    ax.text(genis - 12.0, alt + 3.3, "KOLON ŞEMASI", fontsize=fs + 5, weight="bold", va="top")
+    og = pr.get("ogrenci") or {}
+    baslik = og.get("baslik") or f"{og.get('donem', '2026-2027')} {og.get('ders', 'Isıtma Havalandırma')} Ödevi"
+    kim = " — ".join(x for x in (og.get("ad_soyad"), og.get("numara")) if x)
+    ax.text(genis - 12.0, alt + 2.05, baslik + (f"   |   {kim}" if kim else ""), fontsize=fs + 0.5, va="top",
+            color="#6a1b9a", weight="bold")
+    ax.text(genis - 12.0, alt + 1.5,
             f"{pr.get('ad', '')}\n{pr.get('adres', '')}\n"
             f"Rejim {pr.get('rejim_C', [90, 70])[0]}/{pr.get('rejim_C', [90, 70])[1]} °C · "
             f"Toplam {S['ozet']['QT_W']:,} W · Ölçeksiz (düşey ölçüler kat yüksekliği ile)".replace(",", "."),

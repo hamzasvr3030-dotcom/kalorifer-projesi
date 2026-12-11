@@ -7,6 +7,10 @@ TS 2164 yöntemi ve çizelge formlarıyla:
 (döküm dilimli) → **Kazan** → **Boru çapı hesabı çizelgesi** (kritik devre, Tablo Ek-8) → **ζ çizelgesi**
 → **Boru türleri çizelgesi** + armatür listesi → **Pompa** → **Kat tesisat planları** → **Kolon şeması** → tek **PDF**.
 
+Kapakta ve her sayfada **öğrencinin adı soyadı, numarası ve "2026-2027 Isıtma Havalandırma Ödevi"** yazar
+(skill bunları kullanıcıdan ister). Aynı odalar **tek ısı kaybı cetvelinde** bir kez hesaplanır.
+**Kazan dairesi, kazan ve baca** hesaplanıp bodrum planına çizilir (ders notu s.40–52, 103–106).
+
 Verilen DWG/DXF'i de **ısı kaybına göre düzeltir**: her odaya oda no, sıcaklık, ad ve ısıl yük; pencere altlarına
 radyatörler (tip - dilim); numaralı kolonlar; gidiş/dönüş branşmanları ve ana hat — `..._tesisat_plani.dxf`
 (girdi DWG ise .dwg de). Eklenenler `ISITMA-*` katmanlarında, orijinal çizim aynen korunur.

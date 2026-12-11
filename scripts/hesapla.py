@@ -485,6 +485,47 @@ def boru(mahaller, rads, P, T, B, kat_sirali):
             "devreler": devreler, "R_secim": BT.R_sec,
             "yuk_birimi": "W (doğrudan)" if BT.W_direkt else "kcal/h (W×0,86)", "kot": kot}
 
+# ------------------------------------------------------------------ 6) kazan dairesi ve baca (s.40-52, 74, 103-106)
+def kazan_baca(P, T, QK_W, kat_sirali):
+    pr = P["proje"]
+    Bc, KD = T["baca"], T["kazan_dairesi"]
+    yakit = pr.get("yakit", "dogalgaz")
+    n = int(pr.get("kazan_adedi", 1))
+    qk = QK_W / 1000 / n                                         # kazan başına kW
+    bodrum_h = pr.get("bodrum_yuksekligi_m", 3.0)
+    H = pr.get("baca_yuksekligi_m") or round(bodrum_h + sum(k["yukseklik_m"] for k in kat_sirali) + Bc["cati_ustu_m"], 2)
+    k_ = Bc["k_yakit"].get(yakit, 0.48)
+    m_gs = k_ * qk                                               # g/s (s.105)
+    m_kgh = m_gs * 3.6
+    F1_cm2 = m_kgh / (924 * H) * 1e4                             # F = ṁ/(924·H)  [m²]
+    a_ = pr.get("baca_a", Bc["a_yakit"].get(yakit, 0.02))
+    F2_cm2 = a_ * qk * 1000 * W2KCAL / math.sqrt(H)              # F = a·QN/√H (QN kcal/h → cm², uygulamadaki kullanım)
+    F = max(F1_cm2, F2_cm2)
+    kenar = max(Bc["min_kenar_cm"], 5 * math.ceil(math.sqrt(F) / 5))
+    th = Bc["temiz_hava_orani"] * kenar ** 2
+    ph = Bc["pis_hava_orani"] * kenar ** 2
+    kenar_th = max(15, 5 * math.ceil(math.sqrt(th) / 5))
+    kenar_ph = max(10, 5 * math.ceil(math.sqrt(ph) / 5))
+    # kazan ve kazan dairesi boyutları
+    kz = pr.get("kazan_olculeri_m", {})
+    kw_ = kz.get("genislik", KD["kazan_genislik_m"])
+    kd_ = kz.get("derinlik", round(KD["kazan_derinlik_taban_m"] + KD["kazan_derinlik_kW_basina_m"] * qk, 2))
+    kh_ = kz.get("yukseklik", KD["kazan_yukseklik_m"])
+    ov = pr.get("kazan_dairesi", {}) if isinstance(pr.get("kazan_dairesi"), dict) else {}
+    gen = ov.get("genislik_m") or round(math.ceil((n * kw_ + (n - 1) * KD["kazanlar_arasi_m"] + 2 * KD["duvar_mesafe_m"]
+                                                  + KD["kollektor_pompa_alani_m"]) * 10) / 10, 1)
+    der = ov.get("derinlik_m") or round(math.ceil((kd_ + KD["duvar_mesafe_m"] + KD["brulor_onu_m"]) * 10) / 10, 1)
+    yuk = ov.get("yukseklik_m") or max(KD["min_yukseklik_m"], round(kh_ + 1.0, 2), bodrum_h)
+    if gen * der * yuk < KD["min_hacim_m3"]:
+        der = round(math.ceil(KD["min_hacim_m3"] / (gen * yuk) * 10) / 10, 1)
+    st = round((len(kat_sirali) * 2.8 + bodrum_h) / 10, 2)      # statik basınç, bar (s.74)
+    return {"yakit": yakit, "kazan_adedi": n, "kazan_kW": round(qk, 1), "baca_H_m": H, "k": k_,
+            "m_g_s": round(m_gs, 1), "m_kg_h": round(m_kgh, 1), "F1_cm2": round(F1_cm2), "a": a_,
+            "F2_cm2": round(F2_cm2), "F_cm2": round(F), "baca_kenar_cm": kenar,
+            "temiz_hava_cm": kenar_th, "pis_hava_cm": kenar_ph,
+            "kazan_olcu_m": [kw_, kd_, kh_], "daire_m": [gen, der, yuk], "daire_hacim_m3": round(gen * der * yuk, 1),
+            "statik_bar": st, "on_gaz_bar": round(st + 0.3, 2)}
+
 
 # ------------------------------------------------------------------ ana
 def main():
@@ -513,6 +554,7 @@ def main():
     Qh_isit = sum(r["isi_gucu_W"] for r in rads)
     ZR = pr.get("kazan_ZR", T["kazan_ZR"]["soguk_hacim_yalitimli"])
     QK = Qh_isit * (1 + ZR)
+    kb = kazan_baca(P, T, QK, kat_sirali)
     tg, tr = pr.get("rejim_C", [90, 70])
     pm = T["pompa"]
     pompa = None
@@ -535,6 +577,7 @@ def main():
     out = {"proje": pr, "meta": meta, "katlar": kat_sirali, "kolonlar": P.get("kolonlar", []), "geometri": geo,
            "mahaller": mahaller, "radyatorler": rads, "boru": bor, "pompa": pompa,
            "kazan": {"Qh_isiticilar_W": Qh_isit, "ZR": ZR, "QK_W": round(QK), "QK_kcal_h": round(QK * W2KCAL)},
+           "kazan_dairesi": kb,
            "ozet": {"QT_W": round(QT), "QT_kcal_h": round(QT * W2KCAL),
                     "alan_m2": round(sum(r["alan_m2"] or 0 for r in mahaller), 1),
                     "kat_toplamlari": {k["ad"]: round(sum(r["QT_W"] for r in mahaller if r["kat"] == k["ad"]))
@@ -550,6 +593,8 @@ def main():
         print(f"{r['no']:7}{r['ad'][:17]:18}{r['ti']:>4}{r['q0_W']:>8.0f}{r['Z']:>6.2f}{r['Qh_W']:>8.0f}"
               f"{r['Qs_W']:>7.0f}{r['QT_W']:>8.0f}  {rd}")
     print(f"Toplam ısı kaybı {QT:,.0f} W | ısıtıcılar {Qh_isit:,.0f} W | kazan QK = {QK / 1000:.1f} kW")
+    print(f"Baca: {kb['baca_kenar_cm']}×{kb['baca_kenar_cm']} cm (H={kb['baca_H_m']} m) | kazan dairesi "
+          f"{kb['daire_m'][0]}×{kb['daire_m'][1]}×{kb['daire_m'][2]} m")
     if bor:
         print(f"Kritik devre: {bor['kritik_radyator']} — ΣLR={bor['sum_LR']} + ΣZ={bor['sum_Z']} = {bor['H_mmSS']} mmSS")
         print(f"Pompa: Vp={pompa['Vp_m3_h']} m³/h, Hp={pompa['Hp_mSS']} mSS")

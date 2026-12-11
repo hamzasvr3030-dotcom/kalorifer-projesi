@@ -20,7 +20,18 @@
   "otomatik_ic_duvar": true,
   "radyator_tip": "144/500",
   "R_secim": 5.0,
-  "kazan_ZR": 0.1
+  "kazan_ZR": 0.1,
+  "ogrenci": {
+   "ad_soyad": "Ad SOYAD",
+   "numara": "000000000",
+   "donem": "2026-2027",
+   "ders": "Isıtma Havalandırma",
+   "universite": "Dicle Üniversitesi",
+   "fakulte": "Mühendislik Fakültesi",
+   "bolum": "Makine Mühendisliği Bölümü"
+  },
+  "yakit": "dogalgaz",
+  "bodrum_yuksekligi_m": 3.0
  },
  "yapi_elemanlari": {},
  "katlar": [
