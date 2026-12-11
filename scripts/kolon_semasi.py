@@ -195,7 +195,7 @@ def ciz(S, pdf_yolu, png_yolu=None):
     ax.text(genis - 12.0, alt + 2.05, baslik + (f"   |   {kim}" if kim else ""), fontsize=fs + 0.5, va="top",
             color="#6a1b9a", weight="bold")
     ax.text(genis - 12.0, alt + 1.5,
-            f"{pr.get('ad', '')}\n{pr.get('adres', '')}\n"
+            f"{pr.get('bina_adi') or pr.get('ad', '')}\n{pr.get('adres', '')}\n"
             f"Rejim {pr.get('rejim_C', [90, 70])[0]}/{pr.get('rejim_C', [90, 70])[1]} °C · "
             f"Toplam {S['ozet']['QT_W']:,} W · Ölçeksiz (düşey ölçüler kat yüksekliği ile)".replace(",", "."),
             fontsize=fs, va="top")

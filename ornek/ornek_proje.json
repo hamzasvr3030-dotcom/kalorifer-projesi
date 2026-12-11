@@ -23,15 +23,12 @@
   "kazan_ZR": 0.1,
   "ogrenci": {
    "ad_soyad": "Ad SOYAD",
-   "numara": "000000000",
-   "donem": "2026-2027",
-   "ders": "Isıtma Havalandırma",
-   "universite": "Dicle Üniversitesi",
-   "fakulte": "Mühendislik Fakültesi",
-   "bolum": "Makine Mühendisliği Bölümü"
+   "numara": "000000000"
   },
   "yakit": "dogalgaz",
-  "bodrum_yuksekligi_m": 3.0
+  "bodrum_yuksekligi_m": 3.0,
+  "bina_adi": "Örnek Apartman",
+  "ilce": "Kayapınar"
  },
  "yapi_elemanlari": {},
  "katlar": [

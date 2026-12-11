@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461386.774351852
+2461386.7759953705
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461386.774351852
+2461386.7759953705
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{685EBA23-45B5-4179-AC26-425E63E3EC5D}
+{41113102-DC31-40BB-AE5B-A4EB9AE88827}
   9
 $VERSIONGUID
   2
-{42D2F425-BAB6-423E-9144-D290C47960A8}
+{390F7313-EFBC-407B-9AE3-F147152CB858}
   9
 $EXTNAMES
 290
@@ -51571,7 +51571,7 @@ AcDbText
  40
 22.0
   1
-Örnek Apartman (5 kat, 2040 m²)
+Örnek Apartman
   7
 ISITMA
  72
@@ -51643,7 +51643,7 @@ AcDbText
  40
 22.0
   1
-Örnek Apartman (5 kat, 2040 m²)
+Örnek Apartman
   7
 ISITMA
  72
@@ -51715,7 +51715,7 @@ AcDbText
  40
 22.0
   1
-Örnek Apartman (5 kat, 2040 m²)
+Örnek Apartman
   7
 ISITMA
  72
@@ -51787,7 +51787,7 @@ AcDbText
  40
 22.0
   1
-Örnek Apartman (5 kat, 2040 m²)
+Örnek Apartman
   7
 ISITMA
  72
@@ -51859,7 +51859,7 @@ AcDbText
  40
 22.0
   1
-Örnek Apartman (5 kat, 2040 m²)
+Örnek Apartman
   7
 ISITMA
  72
@@ -55033,7 +55033,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-11T15:35:02.657527+00:00
+1.4.5 @ 2026-12-11T15:37:24.673432+00:00
   0
 VISUALSTYLE
   5
@@ -61595,7 +61595,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-11T15:35:04.160220+00:00
+1.4.5 @ 2026-12-11T15:37:26.270490+00:00
   0
 ENDSEC
   0

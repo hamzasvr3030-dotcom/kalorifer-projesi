@@ -1,0 +1,14 @@
+{
+  "_not": "Kapakta kullanılan ders bilgileri (örnek ödev kapağına göre). Proje içinde proje.ogrenci ile ezilebilir.",
+  "tc": "T.C.",
+  "universite": "Dicle Üniversitesi",
+  "fakulte": "Mühendislik Fakültesi",
+  "bolum": "Makine Mühendisliği Bölümü",
+  "ders_kodu": "MAK309",
+  "ders": "Isıtma Havalandırma",
+  "donem": "2026-2027",
+  "ogretim_uyesi": "Prof. Dr. Atilla Gencer DEVECİOĞLU",
+  "teslim_tarihi": "15.12.2026",
+  "sehir": "Diyarbakır",
+  "proje_turu": "Sıcak Sulu Kalorifer Tesisatı Projesi"
+}

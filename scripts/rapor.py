@@ -95,7 +95,7 @@ def antet(S, kat="", baslik="ISI KAYBI HESABI"):
     d = [[f"Ada no: {pr.get('ada', '')}", f"Parsel no: {pr.get('parsel', '')}",
           f"Proje dış sıcaklığı: {mt['td']} °C{' R' if mt['ruzgarli'] else ''}", f"Tesisin cinsi: {rj[0]}/{rj[1]} °C"],
          [f"Yapının özelliği: {pr.get('yapi', 'Betonarme')}", baslik, "", f"Kat: {kat}"],
-         [f"Tesisin adı: {pr.get('ad', '')}", pr.get("adres", ""), "", f"Tarih: {date.today():%d.%m.%Y}"]]
+         [f"Tesisin adı: {bina_adi(S)}", pr.get("adres", ""), "", f"Tarih: {date.today():%d.%m.%Y}"]]
     t = Table(d, colWidths=[GEN * 0.27, GEN * 0.26, GEN * 0.27, GEN * 0.20])
     t.setStyle(TableStyle([("FONT", (0, 0), (-1, -1), F, 7.5), ("FONT", (1, 1), (1, 1), FB, 10),
                            ("SPAN", (1, 1), (2, 1)), ("SPAN", (1, 2), (2, 2)), ("ALIGN", (1, 1), (2, 1), "CENTER"),
@@ -105,7 +105,12 @@ def antet(S, kat="", baslik="ISI KAYBI HESABI"):
 
 
 def ogrenci(S):
-    o = dict(S["proje"].get("ogrenci") or {})
+    try:
+        v = json.loads((Path(__file__).resolve().parent.parent / "veri" / "ders.json").read_text(encoding="utf-8"))
+    except Exception:
+        v = {}
+    o = {k: x for k, x in v.items() if not k.startswith("_")}
+    o.update({k: x for k, x in (S["proje"].get("ogrenci") or {}).items() if x not in (None, "")})
     o.setdefault("donem", "2026-2027")
     o.setdefault("ders", "Isıtma Havalandırma")
     o.setdefault("baslik", f"{o['donem']} {o['ders']} Ödevi")
@@ -118,34 +123,91 @@ def hazirlayan(S):
     return " — ".join(x for x in parca if x)
 
 
+def serif_font():
+    adaylar = [("C:/Windows/Fonts/times.ttf", "C:/Windows/Fonts/timesbd.ttf"),
+               ("/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
+                "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf"),
+               ("/System/Library/Fonts/Supplemental/Times New Roman.ttf",
+                "/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf"),
+               ("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf")]
+    try:
+        import matplotlib
+        d = os.path.join(os.path.dirname(matplotlib.__file__), "mpl-data", "fonts", "ttf")
+        adaylar.append((os.path.join(d, "DejaVuSerif.ttf"), os.path.join(d, "DejaVuSerif-Bold.ttf")))
+    except Exception:
+        pass
+    for n, b in adaylar:
+        if os.path.exists(n) and os.path.exists(b):
+            pdfmetrics.registerFont(TTFont("SR", n))
+            pdfmetrics.registerFont(TTFont("SR-B", b))
+            return "SR", "SR-B"
+    return "Times-Roman", "Times-Bold"
+
+
+def bina_adi(S):
+    pr = S["proje"]
+    ad = pr.get("bina_adi") or pr.get("ad") or ""
+    return ad.replace("_", " ").replace("-", " ").strip()
+
+
+def kapak_pdf(S, yol):
+    """Örnek ödev kapağı düzeninde dikey A4 kapak (T.C. / üniversite / ders / bina / hazırlayan / ders sorumlusu)."""
+    from reportlab.pdfgen import canvas as rcanvas
+    o = ogrenci(S)
+    pr = S["proje"]
+    SR, SRB = serif_font()
+    W_, H_ = A4
+    c = rcanvas.Canvas(str(yol), pagesize=A4)
+    c.setTitle(f"{o.get('ders_kodu', '')} {o.get('ders', '')} Proje Ödevi - {o.get('ad_soyad', '')}")
+
+    def yaz(y, metin, font, boy):
+        if metin:
+            c.setFont(font, boy)
+            c.drawCentredString(W_ / 2, y, metin)
+
+    y = H_ - 115
+    for satir in (o.get("tc"), tr_ust(o.get("universite", "")), tr_ust(o.get("fakulte", "")), tr_ust(o.get("bolum", ""))):
+        yaz(y, satir, SRB, 13.5 if satir in (o.get("tc"), tr_ust(o.get("universite", ""))) else 12)
+        y -= 17
+    y -= 75
+    yaz(y, tr_ust(f"{o.get('ders_kodu', '')} {o.get('ders', '')} Dersi").strip(), SRB, 13.5)
+    y -= 18
+    yaz(y, "PROJE ÖDEVİ", SRB, 13.5)
+    y -= 70
+    yaz(y, tr_ust(bina_adi(S)), SRB, 13)
+    y -= 17
+    katlar = S.get("katlar", [])
+    n_normal = max(0, len(katlar) - 1)
+    kat_ifade = ("Bodrum + " if S.get("kazan_dairesi") else "") + "Zemin" + (f" + {n_normal} Kat" if n_normal else "")
+    yer = " / ".join(x for x in (pr.get("ilce"), pr.get("il")) if x)
+    yaz(y, f"({yer} – {kat_ifade})" if yer else f"({kat_ifade})", SR, 11.5)
+    y -= 17
+    yaz(y, tr_ust(o.get("proje_turu", "Sıcak Sulu Kalorifer Tesisatı Projesi")), SRB, 13)
+    y -= 105
+    yaz(y, "Hazırlayan", SRB, 12)
+    y -= 19
+    yaz(y, o.get("ad_soyad", ""), SR, 12)
+    y -= 19
+    yaz(y, f"Öğrenci No: {o.get('numara', '')}", SR, 12)
+    y -= 45
+    if o.get("ogretim_uyesi"):
+        yaz(y, "Ders Sorumlusu", SRB, 12)
+        y -= 19
+        yaz(y, o["ogretim_uyesi"], SR, 12)
+        y -= 45
+    yaz(y, f"Teslim Tarihi: {o.get('teslim_tarihi', '')}", SR, 12)
+    y -= 45
+    yil = (o.get("teslim_tarihi") or "")[-4:] or str(date.today().year)
+    yaz(y, f"{tr_ust(o.get('sehir') or pr.get('il', ''))} – {yil}", SRB, 12)
+    c.showPage()
+    c.save()
+
+
 # ------------------------------------------------------------------ bölümler
 def kapak(S, el):
     pr, mt, oz, kz, bo, pm = S["proje"], S["meta"], S["ozet"], S["kazan"], S["boru"], S["pompa"]
-    o = ogrenci(S)
-    BAS = ParagraphStyle("bas", fontName=FB, fontSize=22, leading=28, alignment=1, textColor=colors.HexColor("#1f3a5f"))
-    ALT = ParagraphStyle("alt", fontName=F, fontSize=13, leading=18, alignment=1)
-    el.append(Spacer(1, 30))
-    if o.get("universite") or o.get("bolum"):
-        el.append(Paragraph(" — ".join(x for x in (o.get("universite"), o.get("fakulte"), o.get("bolum")) if x), ALT))
-        el.append(Spacer(1, 18))
-    el.append(Paragraph(tr_ust(o["baslik"]), BAS))
-    el.append(Spacer(1, 8))
-    el.append(Paragraph("KALORİFER TESİSATI PROJESİ", ParagraphStyle("b2", parent=BAS, fontSize=16, leading=20)))
-    el.append(Spacer(1, 6))
-    el.append(Paragraph(f"{pr.get('ad', '')}<br/>{pr.get('adres', '')}", ALT))
-    el.append(Spacer(1, 28))
-    kim = [["Hazırlayan", o.get("ad_soyad", "")], ["Öğrenci numarası", o.get("numara", "")]]
-    if o.get("ogretim_uyesi"):
-        kim.append(["Öğretim üyesi", o["ogretim_uyesi"]])
-    kim.append(["Teslim tarihi", o.get("tarih", f"{date.today():%d.%m.%Y}")])
-    t = Table(kim, colWidths=[GEN * 0.2, GEN * 0.35], hAlign="CENTER")
-    t.setStyle(TableStyle([("FONT", (0, 0), (-1, -1), F, 12), ("FONT", (0, 0), (0, -1), FB, 12),
-                           ("LINEBELOW", (0, 0), (-1, -1), 0.4, colors.HexColor("#8795a6")),
-                           ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]))
-    el.append(t)
-    el.append(PageBreak())
     el.append(Paragraph("KALORİFER TESİSATI PROJESİ — HESAP RAPORU", H1))
-    el.append(Paragraph(f"<b>{pr.get('ad', '')}</b> — {pr.get('adres', '')} — Ada {pr.get('ada', '')} / "
+    el.append(Paragraph(f"<b>{bina_adi(S)}</b> — {pr.get('adres', '')} — Ada {pr.get('ada', '')} / "
                         f"Parsel {pr.get('parsel', '')}", N))
     el.append(Spacer(1, 6))
     rj = pr.get("rejim_C", [90, 70])
@@ -294,9 +356,9 @@ def isi_kaybi_cetveli(S, el):
               "Proje dış sıcaklığı:", "", "", f"{mt['td']} °C{' R' if mt['ruzgarli'] else ''}", "", "",
               f"Tesisin Cinsi: {rj[0]}/{rj[1]} °C", "", ""]
         r1 = ["Yapının özelliği:", "", "", "ISI KAYBI HESABI", "", "", "", "", "", "", "", "", "", "", "Sayfa", "", str(sayfa)]
-        r2 = [pr.get("yapi", "Betonarme"), "", "", f"Tesisin adı: {pr.get('ad', '')}", "", "", "", "", "", "", "", "",
+        r2 = [pr.get("yapi", "Betonarme"), "", "", f"Tesisin adı: {bina_adi(S)}", "", "", "", "", "", "", "", "",
               "", "", "Kat", "", tr_ust(kat)]
-        r3 = [hazirlayan(S), "", "", pr.get("adres", ""), "", "", "", "", "", "", "", "", "", "", "Tarih", "", f"{date.today():%d.%m.%Y}"]
+        r3 = [hazirlayan(S), "", "", pr.get("adres", ""), "", "", "", "", "", "", "", "", "", "", "Tarih", "", ogrenci(S).get("teslim_tarihi") or f"{date.today():%d.%m.%Y}"]
         r4 = [str(i) for i in range(1, 18)]
         r5 = ["Yapı Bileşeni", "", "", "", "Alan Hesabı", "", "", "", "", "Isı Kaybı Hesabı", "", "", "Zamlar", "", "", "", ""]
         r6 = [Dikey(t, 6.8, yukseklik=VH) for t in dikey]
@@ -399,7 +461,7 @@ def radyator_cizelgesi(S, el):
         el.append(PageBreak())
         tip = rs[0]["tip"]
         rows = [["RADYATÖR VE DONANIM ÇİZELGESİ"] + [""] * 9 + [hazirlayan(S)] + [""] * 5 + ["SAYFA", "", "", str(sayfa), ""],
-                [tr_ust(pr.get("ad", ""))] + [""] * 15 + ["KAT", "", "", tr_ust(kat), ""],
+                [tr_ust(bina_adi(S))] + [""] * 15 + ["KAT", "", "", tr_ust(kat), ""],
                 ["ODANIN", "", "", "", "", "RADYATÖRLERİN", "", "", "", "", "", "", "", "DONANIM"] + [""] * 7,
                 [str(i) for i in range(1, 22)],
                 ["No", "Adı", Dikey("Sıcaklık °C", yukseklik=VH), Dikey("Hacim m³", yukseklik=VH),
@@ -478,7 +540,7 @@ def boru_cizelgesi(S, el):
     VH = 80
     yb = "W" if B["yuk_birimi"].startswith("W") else "kcal/h"
     rows = [["BORU ÇAPI HESABI ÇİZELGESİ"] + [""] * 8 + [hazirlayan(S)] + [""] * 5 + ["SAYFA", "", "1"],
-            [tr_ust(pr.get("ad", ""))] + [""] * 14 + ["KAT", "", "Kritik"],
+            [tr_ust(bina_adi(S))] + [""] * 14 + ["KAT", "", "Kritik"],
             harf,
             [Dikey("Boru parçaları", yukseklik=VH), Dikey("Isı miktarı", yukseklik=VH),
              Dikey("Sıcaklık farkı .. Old.\nGöre ısı miktarı", yukseklik=VH), Dikey("Boru uzunluğu", yukseklik=VH),
@@ -562,7 +624,7 @@ def boru_turleri(S, el):
     sira = [b["ad"] for b in tablo_["borular"] if b["ad"] in top]
     el.append(PageBreak())
     rows = [["BORU TÜRLERİ ÇİZELGESİ"] + [""] * 8 + ["SAYFA", "1"],
-            [f"{tr_ust(pr.get('ad', ''))}   —   {hazirlayan(S)}"] + [""] * 8 + ["KAT", "Tümü"],
+            [f"{tr_ust(bina_adi(S))}   —   {hazirlayan(S)}"] + [""] * 8 + ["KAT", "Tümü"],
             ["Sıra", "Boru cinsi", "Norm", "Anma çapı", "İç çap\nmm", "Kullanıldığı yer", "Gidiş\nm", "Dönüş\nm",
              "Toplam\nm", f"Fire %{fire * 100:.0f}\nm", "Sipariş\nm"]]
     genel = 0.0
@@ -720,7 +782,7 @@ def main():
         c.setFont(F, 7)
         c.setFillColor(colors.HexColor("#777"))
         o = ogrenci(S)
-        c.drawString(KENAR, 6 * mm, " — ".join(x for x in (o["baslik"], hazirlayan(S), S['proje'].get('ad', '')) if x))
+        c.drawString(KENAR, 6 * mm, " — ".join(x for x in (o["baslik"], hazirlayan(S), bina_adi(S)) if x))
         c.drawRightString(SAYFA[0] - KENAR, 6 * mm, f"Sayfa {d.page}")
         c.restoreState()
 
@@ -728,6 +790,11 @@ def main():
     try:
         from pypdf import PdfWriter, PdfReader
         w = PdfWriter()
+        kapak_yol = cikti.with_name(cikti.stem + "_kapak.pdf")
+        kapak_pdf(S, kapak_yol)
+        for p in PdfReader(str(kapak_yol)).pages:
+            w.add_page(p)
+        kapak_yol.unlink()
         for p in PdfReader(str(gecici)).pages:
             w.add_page(p)
         for pp in plan_pdfler:

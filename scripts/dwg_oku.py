@@ -213,7 +213,8 @@ def main():
                     {"no": nx, "uzunluk_m": round(ortak, 2), "yon": yon})
 
     proje = {
-        "proje": {"ad": Path(a.girdi).stem, "adres": "", "ada": "", "parsel": "", "il": a.il,
+        "proje": {"ad": Path(a.girdi).stem.replace("_", " "), "bina_adi": Path(a.girdi).stem.replace("_", " "),
+                  "adres": "", "ada": "", "parsel": "", "il": a.il, "ilce": "",
                   "bina_tipi": "konut", "yapi": "Betonarme", "rejim_C": [90, 70],
                   "bina_durumu": {"konum": "serbest", "nizam": "ayrik"},
                   "pencere_cercevesi": "ahsap_plastik_sizdirmaz",

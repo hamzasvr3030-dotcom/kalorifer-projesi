@@ -168,7 +168,7 @@ def ciz(S, kaynak, cikti, png_klasor=None):
         sinir[kat] = [min(b[0], min(xs)), min(b[1], min(ys)), max(b[2], max(xs)), max(b[3], max(ys))]
     for kat, b in sinir.items():
         yazi(f"{tr_ust(kat)} TESİSAT PLANI   Ö: 1/50", ((b[0] + b[2]) / 2, b[1] - 1.3), 0.4, "ISITMA-YAZI")
-        yazi(S["proje"].get("ad", ""), ((b[0] + b[2]) / 2, b[1] - 1.9), 0.22, "ISITMA-YAZI")
+        yazi(S["proje"].get("bina_adi") or S["proje"].get("ad", ""), ((b[0] + b[2]) / 2, b[1] - 1.9), 0.22, "ISITMA-YAZI")
 
     bod = bodrum_kazan_dairesi(S, msp, yazi, P, kat_orijin, katlar, sinir, segs)
     if bod:

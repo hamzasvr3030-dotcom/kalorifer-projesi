@@ -34,14 +34,19 @@ Ayrık plan grupları "Plan 1, Plan 2…" = kat adayı. Özeti kullanıcıya gö
 adlarını incele ve `--katman` ile tekrar dene. Okunanlar taslaktır, doğrulat.
 
 ### 2. Eksikleri kullanıcıyla tamamla (AskUserQuestion, tek seferde) ve `proje.json` yaz
-**Önce mutlaka öğrenci/ödev bilgilerini sor** (PDF kapağına, her çizelgenin antetine, alt bilgiye ve
-kolon şemasına yazılır; boş bırakma, bilinmiyorsa kullanıcıya tekrar sor):
+**Önce mutlaka öğrencinin adını soyadını ve öğrenci numarasını sor** (kapak, çizelge antetleri, alt bilgi ve
+kolon şemasına yazılır; boş bırakma):
 ```json
-"ogrenci": {"ad_soyad": "Ad SOYAD", "numara": "2435xxxxx", "donem": "2026-2027", "ders": "Isıtma Havalandırma",
-            "universite": "…", "fakulte": "…", "bolum": "…", "ogretim_uyesi": "…"}
+"ogrenci": {"ad_soyad": "Ad SOYAD", "numara": "2435xxxxx"}
 ```
-Başlık otomatik "2026-2027 Isıtma Havalandırma Ödevi" olur (`"baslik"` ile değiştirilebilir). Kullanıcı örnek
-bir ödev belgesi verdiyse kapak/antet düzenini ona göre kontrol et.
+Ders bilgileri `veri/ders.json`'dan gelir: T.C. Dicle Üniversitesi Mühendislik Fakültesi Makine Mühendisliği Bölümü,
+**MAK309 Isıtma Havalandırma Dersi Proje Ödevi**, Ders Sorumlusu **Prof. Dr. Atilla Gencer DEVECİOĞLU**,
+**Teslim Tarihi 15.12.2026**, dönem 2026-2027. Kullanıcı farklısını söylerse `ogrenci` içinde ez
+(`ders_kodu`, `ogretim_uyesi`, `teslim_tarihi`, `donem`, `universite`, `bolum`…).
+**Bina adı = verilen DWG dosyasının adı** (`proje.bina_adi`, dwg_oku.py dosya adından doldurur; kapakta büyük harfle
+yazılır, örn. "Huzurevi_Binasi.dwg" → HUZUREVİ BİNASI). Değiştirme; kullanıcı açıkça isterse değiştir.
+Konum satırı için **ilçeyi** sor (`proje.ilce`, örn. Kayapınar) → "(Kayapınar / Diyarbakır – Bodrum + Zemin + 7 Kat)".
+Kapak örnek ödev kapağı düzenindedir (dikey A4, serif yazı); diğer sayfalar yatay A4 çizelgeler.
 Ayrıca sor: **yakıt** (`"yakit": "dogalgaz|fuel_oil|lpg|komur|kok|odun"`), kazan adedi, bodrum yüksekliği
 (`bodrum_yuksekligi_m`, kazan dairesi bodrumda kabul edilir).
 - **Plan → kat** eşleşmesi, kat sırası (alttan üste) ve kat yükseklikleri. Normal kat tek çizilmişse
